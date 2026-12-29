@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diffie–Hellman Key Exchange | The Thinking Experiment</title>
+  <meta name="description" content="Interactive Diffie-Hellman public-key exchange simulation with BigInt square-and-multiply, live Web Worker discrete-log attack, 600-digit prime scale comparison, and Eve-in-the-middle mode." />
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="stylesheet" href="../../src/css/sim-core.css" />
+  <link rel="stylesheet" href="sim.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../../index.html" title="Back to Cryptography Hub">← Crypto Hub</a>
+            <span class="lab-badge">Day 9 · Public-Key Cryptography</span>
+          </div>
+          <h1>Diffie–Hellman Key Exchange</h1>
+          <p class="subtitle">
+            Agree on a shared secret over a public channel watched by Eve—then watch her brute-force attack hit the wall of modular exponentiation, and see why authentication still matters when Eve steps into the middle.
+          </p>
+        </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
+
+    <main class="app-layout" aria-label="Diffie-Hellman Key Exchange Simulation">
+      <!-- Public Parameters Strip -->
+      <section class="panel full" aria-labelledby="publicParamsHeading">
+        <div class="params-bar">
+          <div>
+            <h2 id="publicParamsHeading">Public Parameters (Known to Alice, Bob &amp; Eve)</h2>
+            <p class="hint">All modular powers use exact <code>BigInt</code> square-and-multiply: <span class="mono">gˣ mod p</span>.</p>
+          </div>
+          <div class="params-controls">
+            <label for="primeSelect">
+              Prime &amp; Generator (p, g)
+              <select id="primeSelect"></select>
+            </label>
+            <div class="button-row compact" style="margin-top:0; align-items:flex-end;">
+              <button id="randomSecretsBtn" type="button" class="ghost">Random Secrets</button>
+              <button id="resetDemoBtn" type="button" class="ghost">Reset (p=23, a=4, b=6)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 1: Alice -->
+      <section class="panel dh-col" aria-labelledby="aliceHeading">
+        <div class="party-head">
+          <h2 id="aliceHeading">Alice</h2>
+          <span id="aliceStatus" class="conn-badge">Connected</span>
+        </div>
+        <p class="hint">Picks a private secret <em>a</em> and never sends it over the wire.</p>
+
+        <div class="dh-field">
+          <label for="aliceSecretInput">Private secret <em>a</em> (1 to p − 2)</label>
+          <input id="aliceSecretInput" type="number" min="1" step="1" value="4" class="mono" />
+        </div>
+
+        <div class="step-card">
+          <span class="field-label">1. Compute &amp; Send Public Number A</span>
+          <div id="alicePubFormula" class="mono formula-line">A = 5⁴ mod 23</div>
+          <div id="alicePubValue" class="big-num mono">4</div>
+        </div>
+
+        <div class="step-card">
+          <span class="field-label">2. Received From Channel</span>
+          <div id="aliceRecvLine" class="mono formula-line">Received B = 8</div>
+        </div>
+
+        <div class="step-card key-result-card" id="aliceKeyCard">
+          <span class="field-label">3. Alice's Computed Key</span>
+          <div id="aliceKeyFormula" class="mono formula-line">K = 8⁴ mod 23</div>
+          <div id="aliceKeyValue" class="big-num mono key-accent">2</div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Eve (Public Channel + Brute Force + MITM) -->
+      <section class="panel dh-col eve-panel" aria-labelledby="eveHeading">
+        <div class="party-head">
+          <h2 id="eveHeading">Eve (Public Channel)</h2>
+          <span id="eveModeBadge" class="eve-badge">Passive Listener</span>
+        </div>
+        <p class="hint">Eve sees <strong>only</strong> the public values <code>p</code>, <code>g</code>, <code>A</code>, and <code>B</code>.</p>
+
+        <dl class="eve-wire-grid" aria-label="Values visible to Eve">
+          <div><dt>p</dt><dd id="eveP" class="mono">23</dd></div>
+          <div><dt>g</dt><dd id="eveG" class="mono">5</dd></div>
+          <div><dt>A (from Alice)</dt><dd id="eveA" class="mono">4</dd></div>
+          <div><dt>B (from Bob)</dt><dd id="eveB" class="mono">8</dd></div>
+        </dl>
+
+        <!-- Eve's Brute-Force Discrete Log Attack (Web Worker) -->
+        <div class="eve-section">
+          <span class="field-label">Brute-Force Discrete Log Attack</span>
+          <p class="hint">Try <code>x = 1, 2, 3…</code> in a background Web Worker until <span class="mono">gˣ mod p = A</span>.</p>
+          <div class="button-row compact">
+            <button id="attackStartBtn" type="button" class="amber">Start Brute-Force Attack</button>
+            <button id="attackStopBtn" type="button" class="ghost" disabled>Stop</button>
+          </div>
+          <div class="worker-readout mono" id="workerReadout" aria-live="polite">
+            Idle — press Start to test x = 1, 2, 3…
+          </div>
+        </div>
+
+        <!-- Eve in the Middle (MITM) Toggle -->
+        <div class="eve-section mitm-box">
+          <div class="toggle-group" style="margin-top:0;">
+            <label class="toggle-line">
+              <input id="mitmToggle" type="checkbox" />
+              <span><strong>Eve in the middle (MITM)</strong> — swap in Eve's public number</span>
+            </label>
+          </div>
+
+          <div id="mitmControls" class="mitm-controls hidden">
+            <div class="dh-field">
+              <label for="eveSecretInput">Eve's private secret <em>e</em></label>
+              <input id="eveSecretInput" type="number" min="1" step="1" value="5" class="mono" />
+            </div>
+            <div class="mitm-summary mono">
+              <div>Eve sends <strong>E = gᵉ mod p = <span id="evePubE">20</span></strong> to BOTH Alice &amp; Bob.</div>
+              <div class="mitm-keys-row">
+                <span class="mitm-key-pill">Alice ↔ Eve key: <strong id="eveAliceKeyVal">12</strong></span>
+                <span class="mitm-key-pill">Bob ↔ Eve key: <strong id="eveBobKeyVal">16</strong></span>
+              </div>
+              <p class="hint" style="margin-top:0.35rem;">Both Alice and Bob still see <strong>Connected</strong>—even though their keys don't match and Eve reads every message!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Bob -->
+      <section class="panel dh-col" aria-labelledby="bobHeading">
+        <div class="party-head">
+          <h2 id="bobHeading">Bob</h2>
+          <span id="bobStatus" class="conn-badge">Connected</span>
+        </div>
+        <p class="hint">Picks a private secret <em>b</em> and never sends it over the wire.</p>
+
+        <div class="dh-field">
+          <label for="bobSecretInput">Private secret <em>b</em> (1 to p − 2)</label>
+          <input id="bobSecretInput" type="number" min="1" step="1" value="6" class="mono" />
+        </div>
+
+        <div class="step-card">
+          <span class="field-label">1. Compute &amp; Send Public Number B</span>
+          <div id="bobPubFormula" class="mono formula-line">B = 5⁶ mod 23</div>
+          <div id="bobPubValue" class="big-num mono">8</div>
+        </div>
+
+        <div class="step-card">
+          <span class="field-label">2. Received From Channel</span>
+          <div id="bobRecvLine" class="mono formula-line">Received A = 4</div>
+        </div>
+
+        <div class="step-card key-result-card" id="bobKeyCard">
+          <span class="field-label">3. Bob's Computed Key</span>
+          <div id="bobKeyFormula" class="mono formula-line">K = 4⁶ mod 23</div>
+          <div id="bobKeyValue" class="big-num mono key-accent">2</div>
+        </div>
+      </section>
+
+      <!-- Scale Readout: Brute-Force Time at 10^9 tries/sec -->
+      <section class="panel full" aria-labelledby="scaleHeading">
+        <div class="panel-head">
+          <h2 id="scaleHeading">Brute-Force Scale at 10⁹ Tries per Second</h2>
+          <p class="info-line">Why modular exponentiation is fast for Alice &amp; Bob (O(log p) steps via square-and-multiply) while naive brute force for Eve grows with <em>p</em>.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Prime p</th>
+                <th>Digits</th>
+                <th>Alice/Bob Steps (≈ log₂ p)</th>
+                <th>Estimated Brute-Force Time (at 10⁹ tries/s)</th>
+              </tr>
+            </thead>
+            <tbody id="scaleTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tabs: Guided Discovery & Theory -->
+      <section class="panel full">
+        <div class="tab-nav" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="discovery">Guided Discovery</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">Math &amp; Security</button>
+        </div>
+
+        <div id="discoveryTab" class="tab-panel active" role="tabpanel">
+          <h2>Discovery Prompts</h2>
+          <details open>
+            <summary>1) Why Alice and Bob arrive at the exact same key</summary>
+            <p>Start with <code>p = 23, g = 5, a = 4, b = 6</code>. Check that Alice computes <code>8⁴ mod 23 = 2</code> and Bob computes <code>4⁶ mod 23 = 2</code>.</p>
+            <p><strong>Question:</strong> Why are <span class="mono">(gᵇ)ᵃ mod p</span> and <span class="mono">(gᵃ)ᵇ mod p</span> always equal—even though neither person ever sent their secret exponent?</p>
+          </details>
+          <details>
+            <summary>2) Race Eve's brute-force attack as p grows</summary>
+            <p>Run Eve's attack on <code>p = 23</code>, then <code>p = 10,007</code>, then <code>p = 1,000,003</code>, then <code>p = 1,000,000,007</code>.</p>
+            <p><strong>Question:</strong> How long did Alice and Bob take to compute <code>A</code> and <code>B</code> for the 10-digit prime compared to Eve's brute-force loop? Now compare with the 600-digit prime row in the scale table.</p>
+          </details>
+          <details>
+            <summary>3) Turn on "Eve in the middle"</summary>
+            <p>With <code>p = 23, g = 5, a = 4, b = 6</code>, toggle <strong>Eve in the middle</strong> (<code>e = 5</code>).</p>
+            <p><strong>Question:</strong> Notice that Alice and Bob both still see <strong>Connected</strong>, yet Alice's key is <code>12</code> and Bob's is <code>16</code>. What ingredient is Diffie–Hellman missing that HTTPS websites add using digital certificates?</p>
+          </details>
+        </div>
+
+        <div id="theoryTab" class="tab-panel" role="tabpanel">
+          <h2>One-Way Trapdoor &amp; Authentication</h2>
+          <p class="callout">
+            <strong>Forward (Fast):</strong> Computing <span class="mono">A = gᵃ mod p</span> with square-and-multiply takes at most ~2 log₂(p) multiplications (~4,000 operations for a 600-digit / 2048-bit prime).<br />
+            <strong>Reverse (Hard):</strong> Finding <em>a</em> from <code>(p, g, A)</code> is the <strong>Discrete Logarithm Problem</strong>.
+          </p>
+          <p><strong>Why MITM works without authentication:</strong> Pure Diffie–Hellman proves that you share a key with <em>whoever sent the public number you received</em>—not that it really came from Bob. Real protocols (TLS/HTTPS) pair Diffie–Hellman with digital signatures so Eve cannot swap in her own <code>E</code>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+
+  <script src="../../src/js/theme.js"></script>
+  <script src="../../src/js/crypto.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

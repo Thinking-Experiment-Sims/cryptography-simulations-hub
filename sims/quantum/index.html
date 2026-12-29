@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quantum Key Distribution (BB84) Lab | The Thinking Experiment</title>
-  <meta name="description" content="Interactive BB84 Quantum Key Distribution lab using photon polarization, Eve eavesdropper simulation, QBER analysis, and physical Polaroid lab instructions." />
+  <meta name="description" content="Interactive BB84 Quantum Key Distribution lab with partial Eve interception (0–100%), channel noise (0–10%), up to 10,000 photons, log-scale running QBER plot with error bars, and 11% abort threshold." />
   <link rel="icon" type="image/png" href="../../favicon.png" />
   <link rel="stylesheet" href="../../src/css/sim-core.css" />
   <link rel="stylesheet" href="sim.css" />
@@ -18,11 +18,11 @@
         <div>
           <div class="badge-row">
             <a class="brand-badge" href="../../index.html" title="Back to Cryptography Hub">← Crypto Hub</a>
-            <span class="lab-badge">Days 9 &amp; 12 · Quantum Cryptography</span>
+            <span class="lab-badge">Day 12 · Quantum Cryptography</span>
           </div>
           <h1>Quantum Key Distribution (BB84)</h1>
           <p class="subtitle">
-            Use polarized photons and random measurement bases to build a shared secret key—and see how the laws of quantum mechanics expose an eavesdropper.
+            Explore how partial eavesdropping (<em>f</em>), realistic channel noise (<em>n</em>), and photon sample size (<em>N</em>) affect the Quantum Bit Error Rate (QBER) and the 11% abort threshold.
           </p>
         </div>
         <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
@@ -35,16 +35,40 @@
         <h2 id="controlsHeading">Experiment Controls</h2>
         <p class="hint">Bases: Rectilinear (<code>+</code> → 0° / 90°) and Diagonal (<code>✕</code> → +45° / −45°).</p>
 
-        <label class="range-label" for="lengthSlider">
-          Photons sent (N): <span id="lengthVal">20</span>
-          <input id="lengthSlider" type="range" min="8" max="60" step="2" value="20" />
+        <!-- Photons N (8 to 10,000) -->
+        <div class="q-field">
+          <div class="slider-top">
+            <label for="lengthInput">Photons sent (N: 8–10,000)</label>
+            <input id="lengthInput" type="number" min="8" max="10000" step="1" value="24" class="num-mini mono" />
+          </div>
+          <label for="lengthSlider" class="sr-only">Photons sent log slider</label>
+          <input id="lengthSlider" type="range" min="0" max="1000" value="155" />
+          <div class="button-row compact">
+            <button type="button" class="ghost n-chip" data-n="24">24</button>
+            <button type="button" class="ghost n-chip" data-n="50">50</button>
+            <button type="button" class="ghost n-chip" data-n="400">400</button>
+            <button type="button" class="ghost n-chip" data-n="2000">2,000</button>
+            <button type="button" class="ghost n-chip" data-n="10000">10,000</button>
+          </div>
+          <p class="hint">Photon track animation runs up to N = 50 and skips automatically above 50.</p>
+        </div>
+
+        <!-- Eve Interception Slider f = 0–100% -->
+        <label class="range-label" for="eveSlider">
+          Eve interception (f): <span id="eveVal" class="mono">0%</span>
+          <input id="eveSlider" type="range" min="0" max="100" step="1" value="0" />
         </label>
 
-        <div class="toggle-group">
-          <label class="toggle-line">
-            <input id="eveToggle" type="checkbox" />
-            <span><strong>Eavesdropper (Eve) Active</strong> — intercept &amp; resend every photon</span>
-          </label>
+        <!-- Channel Noise Slider n = 0–10% -->
+        <label class="range-label" for="noiseSlider">
+          Channel noise (n, flips Bob's bit after Eve): <span id="noiseVal" class="mono">0.0%</span>
+          <input id="noiseSlider" type="range" min="0" max="10" step="0.5" value="0" />
+        </label>
+
+        <!-- Expected Theory Formula Live Readout -->
+        <div class="callout" style="margin-top:0.75rem;">
+          <div class="mono" style="font-size:0.86rem;">Expected e = f/4 + n − fn/2 = <strong id="expectedFormulaVal">0.0%</strong></div>
+          <div class="hint" style="margin-top:0.2rem;">Abort threshold: <strong>QBER &gt; 11%</strong></div>
         </div>
 
         <div class="button-row">
@@ -53,67 +77,79 @@
         </div>
 
         <div class="button-row compact">
-          <button id="batchBtn" type="button" class="ghost">Run 100-Trial QBER Check</button>
           <button id="resetBtn" type="button" class="ghost">Reset</button>
         </div>
 
         <p id="securityStatus" class="status" aria-live="polite">
-          Configure photon count and Eve status, then click <strong>Run Experiment</strong>.
+          Configure N, f, and n, then click <strong>Run Experiment</strong>.
         </p>
 
-        <!-- Characters Legend -->
-        <div class="legend-card">
-          <h3>Optical Channel Legend</h3>
-          <ul class="legend-list">
-            <li><span class="dot teal"></span> <strong>Alice (Sender):</strong> Picks random bit (0/1) &amp; basis (<code>+</code> or <code>✕</code>).</li>
-            <li><span class="dot amber"></span> <strong>Eve (Spy):</strong> Intercepts with a random basis, collapsing mismatched states.</li>
-            <li><span class="dot ok"></span> <strong>Bob (Receiver):</strong> Measures with a random basis; keeps matching-basis bits.</li>
-          </ul>
+        <div class="preset-box">
+          <h3>Reference Scenarios</h3>
+          <div class="button-row compact">
+            <button type="button" class="ghost" data-preset="fullEve">f=100%, n=0% (25%)</button>
+            <button type="button" class="ghost" data-preset="halfEve">f=50%, n=0% (12.5%)</button>
+            <button type="button" class="ghost" data-preset="eveNoise">f=100%, n=2% (26%)</button>
+            <button type="button" class="ghost" data-preset="halfNoise">f=50%, n=2% (14%)</button>
+            <button type="button" class="ghost" data-preset="noiseOnly">f=0%, n=2% (2%)</button>
+          </div>
         </div>
       </section>
 
-      <!-- Optical Track & Analysis -->
-      <section class="panel wide" aria-labelledby="trackHeading">
+      <!-- Visualization: Running QBER Plot + Photon Track -->
+      <section class="panel wide" aria-labelledby="plotHeading">
         <div class="panel-head">
-          <h2 id="trackHeading">Photon Transmission &amp; Sifting Track</h2>
-          <p class="info-line">Scroll horizontally on long runs. Highlighted <strong class="test-tag-inline">TEST</strong> bits are sacrificed publicly to check QBER; remaining <strong class="key-tag-inline">KEY</strong> bits stay secret.</p>
+          <h2 id="plotHeading">Running Error Rate vs. Test Bits <em>k</em> (Log Scale)</h2>
+          <p class="info-line">
+            Teal curve: observed running QBER. Vertical bars: binomial standard error <span class="mono">±√(e(1−e)/k)</span>. Amber dashed line: theoretical <span class="mono">e = f/4 + n − fn/2</span>. Red dotted line: 11% abort limit.
+          </p>
         </div>
 
-        <div class="sim-track" id="simContainer" role="region" aria-label="BB84 photon transmission table">
-          <p class="hint" style="padding: 1.5rem; text-align: center;">Click <strong>Run Experiment</strong> to emit photons from Alice to Bob.</p>
-        </div>
+        <canvas id="qberCanvas" class="sim-canvas" width="900" height="320"
+                role="img" aria-label="Running Quantum Bit Error Rate versus number of test bits k on a logarithmic axis with error bars and expected line"></canvas>
 
         <!-- Live Readouts -->
-        <dl class="metrics-grid" aria-label="BB84 protocol metrics">
+        <dl class="metrics-grid metrics-4" aria-label="BB84 protocol metrics">
           <div>
-            <dt>Sifted Bits (Bases Matched)</dt>
-            <dd id="metricSifted">--</dd>
-          </div>
-          <div>
-            <dt>Public Test QBER</dt>
+            <dt>Observed Test QBER</dt>
             <dd id="metricQber">--</dd>
           </div>
           <div>
-            <dt>P(Miss Eve on Test Bits)</dt>
+            <dt>Expected e ± σ</dt>
+            <dd id="metricExpected">--</dd>
+          </div>
+          <div>
+            <dt>Sifted / Test Bits (k)</dt>
+            <dd id="metricSifted">--</dd>
+          </div>
+          <div id="missProbCard">
+            <dt>P(miss) = (1 − f/4)ᵏ</dt>
             <dd id="metricMissProb">--</dd>
           </div>
         </dl>
+
+        <!-- Photon Track (rendered for N <= 50; skipped above 50) -->
+        <div class="track-header-row">
+          <span class="field-label">Photon-by-Photon Optical Track (active for N ≤ 50)</span>
+          <span id="trackModeBadge" class="hint mono">Animated track</span>
+        </div>
+        <div class="sim-track" id="simContainer" role="region" aria-label="BB84 photon transmission table">
+          <p class="hint" style="padding: 1.2rem; text-align: center;">Click <strong>Run Experiment</strong> to emit photons from Alice to Bob.</p>
+        </div>
 
         <!-- Key Output Cards -->
         <div class="key-cards">
           <div class="key-card">
             <span class="field-label">Public QBER Test Bits (Sacrificed)</span>
             <div id="testBitsDisplay" class="key-bits mono">--</div>
-            <p class="hint">Alice &amp; Bob announce these bits openly to check for Eve, then discard them.</p>
+            <p class="hint">Announced publicly to measure QBER, then discarded.</p>
           </div>
           <div class="key-card">
             <span class="field-label">Final Shared Secret Key (Kept)</span>
             <div id="secretKeyDisplay" class="key-bits mono">--</div>
-            <p class="hint">Never announced publicly. Safe to use only if QBER = 0% (no eavesdropper).</p>
+            <p class="hint">Usable when QBER ≤ 11% (after classical error correction &amp; privacy amplification).</p>
           </div>
         </div>
-
-        <div id="batchSummary" class="callout hidden" aria-live="polite"></div>
       </section>
 
       <!-- Tabs: Guided Discovery, Physical Polaroid Lab, Theory -->
@@ -121,60 +157,55 @@
         <div class="tab-nav" role="tablist">
           <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="discovery">Guided Discovery</button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="physlab">Physical Polaroid Lab</button>
-          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">Quantum Theory</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">Quantum Theory &amp; Error Bars</button>
         </div>
 
         <div id="discoveryTab" class="tab-panel active" role="tabpanel">
           <h2>Discovery Prompts</h2>
           <details open>
-            <summary>1) Baseline without Eve</summary>
-            <p>Leave <strong>Eve OFF</strong>, set <code>N = 20</code>, and run 3 trials (recording each trial in the table below).</p>
-            <p><strong>Question:</strong> Roughly what fraction of Alice's photons survive sifting—and what is the QBER every single time?</p>
+            <summary>1) Noise vs. Eavesdropping (Why 11%, not 0%?)</summary>
+            <p>Load <strong>f=0%, n=2% (2%)</strong> with <code>N = 2,000</code> and run the experiment.</p>
+            <p><strong>Question:</strong> Why can't a real quantum channel abort on the very first error bit?</p>
           </details>
           <details>
-            <summary>2) Turning Eve ON — and catching her</summary>
-            <p>Turn <strong>Eve ON</strong> and click <strong>Run 100-Trial QBER Check</strong>.</p>
-            <p><strong>Question:</strong> Why does the average error rate on sifted bits settle near <strong>25%</strong> instead of 50%?</p>
+            <summary>2) Partial Eve interception</summary>
+            <p>Set <code>n = 0%</code> and test <code>f = 100%</code> vs. <code>f = 50%</code> vs. <code>f = 30%</code> with <code>N = 2,000</code>.</p>
+            <p><strong>Question:</strong> At what interception fraction <em>f</em> does Eve stay below the 11% abort threshold—and how much of the key does she miss?</p>
           </details>
           <details>
-            <summary>3) Can Eve get lucky on a short key?</summary>
-            <p>Keep <strong>Eve ON</strong>, lower <code>N</code> to <code>8</code> photons, and click <strong>Run Experiment</strong> several times.</p>
-            <p><strong>Question:</strong> Did Eve ever escape detection with 0% QBER? Using <code>(3/4)ᵏ</code>, how many public test bits <code>k</code> do Alice and Bob need so Eve's chance of escaping is below 1%?</p>
+            <summary>3) Shrinking uncertainty with sample size <em>k</em></summary>
+            <p>Set <code>f = 100%</code>, <code>n = 0%</code>, and run with <code>N = 400</code> (k ≈ 100) vs. <code>N = 10,000</code> (k ≈ 2,500).</p>
+            <p><strong>Question:</strong> Compare the error bar width <span class="mono">√(e(1−e)/k)</span> at k ≈ 100 (≈ 4.3%) versus k ≈ 2,500 (≈ 0.87%). Why does a 25× larger sample shrink the error bar by only 5×?</p>
           </details>
         </div>
 
         <div id="physlabTab" class="tab-panel" role="tabpanel">
           <h2>Physical Classroom Lab (Polaroid Films)</h2>
-          <p class="hint">If you have physical Polaroid films and a flashlight, enact Alice, Bob, and Eve at your desk:</p>
           <ol class="lab-steps">
-            <li><strong>Setup &amp; Roles:</strong> Assign Alice (sender) and Bob (receiver). Use a flashlight and two Polaroid films marked <code>+</code> (rectilinear) and <code>✕</code> (diagonal).</li>
-            <li><strong>Alice Prepares:</strong> Pick a random Bit (0 or 1) and Basis (<code>+</code> or <code>✕</code>):
+            <li><strong>Setup &amp; Roles:</strong> Assign Alice (sender) and Bob (receiver) with a flashlight and two Polaroid films marked <code>+</code> (rectilinear) and <code>✕</code> (diagonal).</li>
+            <li><strong>Alice Prepares:</strong> Pick a random Bit (0/1) and Basis (<code>+</code> or <code>✕</code>):
               <ul>
                 <li><code>+</code> basis: Horizontal (0°) = Bit 0 · Vertical (90°) = Bit 1</li>
                 <li><code>✕</code> basis: Diagonal (↗ +45°) = Bit 0 · Anti-diagonal (↘ −45°) = Bit 1</li>
               </ul>
             </li>
-            <li><strong>Bob Measures:</strong> Independently pick a basis (<code>+</code> or <code>✕</code>) and view Alice's light through both films:
-              <ul>
-                <li><strong>Bright light:</strong> Polarizations match (same bit).</li>
-                <li><strong>Darkness:</strong> Same basis, orthogonal angle (opposite bit).</li>
-                <li><strong>Dim / 50% light:</strong> Mismatched bases—at the single-photon level, this collapses randomly (50/50)!</li>
-              </ul>
-            </li>
-            <li><strong>Insert Eve:</strong> Eve places a third Polaroid film between Alice and Bob. When Eve chooses the wrong basis, she re-polarizes the light into her basis, introducing errors Bob can detect!</li>
+            <li><strong>Bob Measures:</strong> Pick a random basis independently and look through both films: bright = matching polarization; dark = orthogonal bit; dim = mismatched basis (50/50 collapse).</li>
+            <li><strong>Insert Eve:</strong> Eve places a third film between Alice and Bob on a fraction <em>f</em> of photons, disturbing mismatched states before they reach Bob.</li>
           </ol>
           <p class="callout amber">
-            <strong>Physics Note:</strong> A real BB84 receiver uses a <em>polarizing beam splitter (PBS)</em> + two single-photon detectors so both Bit 0 and Bit 1 trigger a click. A single Polaroid film absorbs the orthogonal state (darkness), which serves as a macroscopic classroom analogy.
+            <strong>Physics Note:</strong> A single Polaroid film absorbs the orthogonal state (darkness), whereas a real BB84 receiver uses a polarizing beam splitter (PBS) and two single-photon detectors so both 0 and 1 trigger explicit clicks.
           </p>
         </div>
 
         <div id="theoryTab" class="tab-panel" role="tabpanel">
-          <h2>Why BB84 Catches Eavesdroppers</h2>
-          <p>By the <strong>No-Cloning Theorem</strong>, Eve cannot copy an unknown quantum polarization without measuring it.</p>
+          <h2>Combined Error Rate &amp; Uncertainty</h2>
+          <p>On any sifted bit (Alice and Bob picked the same basis), Eve flips the bit with probability <code>f/4</code> (interception rate <em>f</em> × wrong basis ½ × wrong outcome ½), and channel noise independently flips Bob's bit with probability <em>n</em>. Because an odd number of flips causes an error:</p>
           <p class="callout">
-            When Alice and Bob happen to choose the same basis: Eve picked the <strong>wrong basis</strong> 50% of the time, collapsing the photon into the perpendicular basis; Bob then gets the wrong bit 50% of those times → <strong>0.5 × 0.5 = 25% expected QBER</strong>.<br />
-            Over <code>k</code> publicly tested bits, Eve's probability of leaving zero errors is <span class="mono">(3/4)ᵏ</span>—less than <strong>0.3%</strong> once <code>k ≥ 20</code>.
+            <span class="mono">e = (f/4)(1 − n) + (1 − f/4)n = f/4 + n − fn/2</span><br />
+            Standard error on <em>k</em> test bits: <span class="mono">σ = √(e(1 − e) / k)</span><br />
+            When <code>n = 0</code>, the probability Eve escapes zero-error detection on <em>k</em> test bits is <span class="mono">P(miss) = (1 − f/4)ᵏ</span>.
           </p>
+          <p>Real QKD tolerates small physical channel noise up to the <strong>11% Shor–Preskill bound</strong>; above 11% QBER, Eve could hold too much information for privacy amplification to succeed, so Alice and Bob abort the key.</p>
         </div>
       </section>
 
@@ -182,19 +213,19 @@
       <section class="panel full">
         <div class="panel-head">
           <h2>Recorded Experimental Trials</h2>
-          <p class="info-line">Record trials with Eve OFF and Eve ON across different photon counts to compare QBER and detection reliability.</p>
+          <p class="info-line">Record trials across different values of N, f, and n to compare observed QBER against theory.</p>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>#</th>
-                <th>Photons (N)</th>
-                <th>Eve</th>
-                <th>Sifted Bits</th>
+                <th>N</th>
+                <th>Eve (f)</th>
+                <th>Noise (n)</th>
                 <th>Test Bits (k)</th>
-                <th>Test Errors</th>
-                <th>Test QBER</th>
+                <th>Observed QBER</th>
+                <th>Expected e ± σ</th>
                 <th>Verdict</th>
               </tr>
             </thead>

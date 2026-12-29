@@ -34,9 +34,20 @@ Teacher-facing reference for the five simulations in **Introduction to Cryptogra
 - **Worked example:** Plaintext `HELLO`, Keyword `KEY` → `H+K=R`, `E+E=I`, `L+Y=J`, `L+K=V`, `O+E=S` → `RIJVS`.
 - **Pedagogical bridge (Day 4 → Day 5):** The live Ciphertext Letter Frequency chart shows the tallest frequency spike dropping from ~13% (1-letter Caesar key) toward uniform (~3.8%) as keyword length grows.
 
-## 5. Quantum Key Distribution — BB84 (Days 9 & 12)
+## 5. Diffie–Hellman Key Exchange (Day 9 — Public Key)
 
-- **Model:** Two conjugate polarization bases: Rectilinear `+` ($0 \mapsto H = 0^\circ$, $1 \mapsto V = 90^\circ$) and Diagonal `×` ($0 \mapsto +45^\circ$, $1 \mapsto -45^\circ$). Measuring in the matching basis recovers the prepared state deterministically; measuring in the opposite basis collapses the state uniformly (50/50) into the new basis.
-- **Eve's QBER signature:** On sifted positions (where Alice and Bob chose the same basis), an intercept-resend Eve chose the wrong basis with probability $1/2$, and Bob then obtains the wrong bit with probability $1/2$, giving an expected Quantum Bit Error Rate of $0.5 \times 0.5 = 25\%$.
-- **Public test subset vs. secret key:** Alice and Bob sacrifice a subset of $k$ sifted bits publicly to estimate QBER and keep only the remaining unannounced bits as their shared key. The probability that Eve escapes detection on all $k$ test bits is $(3/4)^k$ (e.g., $\approx 17.8\%$ for $k = 6$, vs. $< 0.3\%$ for $k = 20$).
+- **Model:** Public prime $p$ and generator $g$. Alice picks private $a$ and sends $A = g^a \bmod p$; Bob picks private $b$ and sends $B = g^b \bmod p$. Both compute $g^{ab} \bmod p$ in $O(\log p)$ multiplications via `BigInt` square-and-multiply.
+- **Worked example ($p = 23, g = 5$):**
+  - $a = 4 \Rightarrow A = 4$; $b = 6 \Rightarrow B = 8$; shared key $= 8^4 \bmod 23 = 4^6 \bmod 23 = 2$.
+  - **Eve in the middle ($e = 5$):** Eve sends $E = 5^5 \bmod 23 = 20$ to both. Alice computes $20^4 \bmod 23 = 12$ and Bob computes $20^6 \bmod 23 = 16$; both see `Connected` while Eve holds both keys.
+- **Scale:** At $10^9$ tries/s, a 10-digit prime ($p = 10^9 + 7$) takes ~1 s max, whereas a 600-digit (~2048-bit) prime takes $\sim 3.2 \times 10^{583}$ years ($\sim 2.3 \times 10^{573}$ times the age of the universe).
+
+## 6. Quantum Key Distribution — BB84 (Day 12)
+
+- **Model:** Two conjugate polarization bases: Rectilinear `+` ($0 \mapsto H = 0^\circ$, $1 \mapsto V = 90^\circ$) and Diagonal `×` ($0 \mapsto +45^\circ$, $1 \mapsto -45^\circ$). Eve intercepts independently with probability $f \in [0, 1]$; channel noise flips Bob's bit after Eve acts with probability $n \in [0, 0.1]$.
+- **Expected QBER & Uncertainty:** On sifted positions, Eve flips a bit with probability $f/4$ and noise independently flips it with probability $n$, giving:
+  $$e = \frac{f}{4} + n - \frac{fn}{2}, \qquad \sigma = \sqrt{\frac{e(1 - e)}{k}}$$
+  - Examples: $(f=100\%, n=0) \to 25\%$; $(50\%, 0) \to 12.5\%$; $(100\%, 2\%) \to 26\%$; $(50\%, 2\%) \to 14\%$; $(0, 2\%) \to 2\%$.
+  - At $e = 25\%$: $\sigma \approx 4.3\%$ for $k = 100$, and $\sigma \approx 0.87\%$ for $k = 2{,}500$.
+- **Verdict & $P(\text{miss})$:** Alice and Bob abort when observed QBER exceeds **11%** (Shor–Preskill bound), tolerating small channel noise. When $n = 0$, the probability that Eve leaves zero errors across $k$ test bits is $P(\text{miss}) = (1 - f/4)^k$.
 - **Physical lab caveat:** A single Polaroid film absorbs the orthogonal state (darkness), whereas a real BB84 receiver uses a polarizing beam splitter (PBS) and two single-photon detectors so both bits produce explicit clicks.
