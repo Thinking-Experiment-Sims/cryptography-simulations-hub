@@ -1,0 +1,213 @@
+/* ============================================================
+   sims/diffie-hellman/sim.css — Diffie-Hellman Key Exchange Lab
+   Uses tokens from ../../src/css/sim-core.css
+   ============================================================ */
+
+.field-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+.params-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.params-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+/* 3 Equal Columns (Alice | Eve | Bob) */
+.dh-col {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.eve-panel {
+  border-top: 4px solid var(--warm);
+}
+
+.party-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conn-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  border: 1px solid var(--ok-border);
+}
+
+.eve-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--warm-soft);
+  color: var(--warm-strong);
+  border: 1px solid var(--warm);
+}
+
+.eve-badge.active-mitm {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.dh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.step-card {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.key-result-card {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.key-result-card.mitm-diverged {
+  border-color: var(--warm);
+  background: var(--warm-soft);
+}
+
+.formula-line {
+  margin-top: 0.25rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.big-num {
+  margin-top: 0.2rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.key-accent {
+  color: var(--accent-strong);
+}
+
+/* Eve Public Wire Grid */
+.eve-wire-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.eve-wire-grid > div {
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.eve-wire-grid dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+.eve-wire-grid dd {
+  margin-top: 0.12rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.eve-section {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.worker-readout {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 0.83rem;
+  color: var(--ink);
+  min-height: 2.8rem;
+}
+
+.worker-readout.cracked {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.mitm-controls {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mitm-summary {
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.mitm-keys-row {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mitm-key-pill {
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  font-size: 0.82rem;
+}
+
+tr.active-prime td {
+  background: var(--accent-soft) !important;
+  font-weight: 700;
+}
+
+tr.prime-600 td {
+  background: var(--warm-soft) !important;
+  font-weight: 700;
+  color: var(--warm-strong);
+}
+
+@media (max-width: 1150px) {
+  .dh-col {
+    grid-column: span 12;
+  }
+}

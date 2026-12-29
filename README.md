@@ -12,8 +12,9 @@ Interactive, zero-build web simulations for **Introduction to Cryptography** (hi
 | Day 2 | Phase 1 · Rearranging | **Spartan Scytale** (3D rod + 2D grid + 5 challenges) | `sims/scytale/` |
 | Day 3 | Phase 1 · Substituting | **Caesar Wheel** (Interactive SVG wheel + 4 challenges) | `sims/caesar/` |
 | Day 4 | Phase 2 · The Pivot (Attack) | **Frequency Analysis Lab** (EN/ES/FR/DE, bigrams, validation, encode) | `sims/frequency/` |
-| Day 5 | Phase 3 · Strengthening | **Vigenère Cipher Studio** (Tabula Recta + live frequency check) | `sims/vigenere/` |
-| Days 9 & 12 | Phase 4 · Modern & Quantum | **Quantum Key Distribution (BB84)** (Polaroid lab + QBER & trials) | `sims/quantum/` |
+| Day 5 | Phase 3 · Strengthening | **Vigenère Cipher Studio** (Tabula Recta + live frequency + Kasiski "Crack it" tab) | `sims/vigenere/` |
+| Day 9 | Phase 4 · Public Key | **Diffie–Hellman Key Exchange** (BigInt, Web Worker attack, 600-digit scale, MITM) | `sims/diffie-hellman/` |
+| Day 12 | Phase 4 · Quantum | **Quantum Key Distribution (BB84)** (Eve f%, Noise n%, up to 10,000 photons, log QBER plot) | `sims/quantum/` |
 
 ## Architecture & Design System
 
