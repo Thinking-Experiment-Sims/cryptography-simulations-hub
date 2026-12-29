@@ -1,0 +1,427 @@
+/* ============================================================
+   hub.css — Cryptography Simulations Hub & Intro Pages
+   Built on top of src/css/sim-core.css (The Thinking Experiment)
+   Light + Dark teal/amber palette only.
+   ============================================================ */
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 1.05rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.stat-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.stat-num {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ── Control / Filter Bar ──────────────────────────────────── */
+.control-bar {
+  margin-top: 1rem;
+  margin-bottom: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.control-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.52rem 2.1rem 0.52rem 0.9rem;
+  border: 1px solid var(--input-border);
+  border-radius: 999px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.search-clear {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 0.2rem 0.45rem;
+  font-size: 1.1rem;
+  display: none;
+}
+
+.results-badge {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.filter-chip .chip-count {
+  font-size: 0.72rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.filter-chip.active {
+  background: var(--btn-bg);
+  border-color: var(--btn-border);
+  color: var(--btn-ink);
+}
+
+.filter-chip.active .chip-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* ── Course Arc Banner ─────────────────────────────────────── */
+.arc-banner {
+  margin-bottom: 1.15rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--warm);
+  border-radius: var(--radius);
+  background: var(--warm-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.arc-banner p {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.arc-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.arc-pill {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+}
+
+.arc-pill.pivot {
+  border-color: var(--warm);
+  color: var(--warm-strong);
+  background: var(--card);
+}
+
+/* ── Simulation Cards Grid ─────────────────────────────────── */
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.05rem;
+  margin-bottom: 1.6rem;
+}
+
+.sim-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sim-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.sim-thumb {
+  position: relative;
+  height: 168px;
+  background: var(--canvas-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sim-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.day-badge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.58rem;
+  border-radius: 6px;
+}
+
+.day-badge.amber {
+  background: var(--warm);
+  color: #ffffff;
+}
+
+.sim-body {
+  padding: 1rem 1.05rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+
+.sim-phase {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--warm-strong);
+}
+
+.sim-title {
+  font-size: 1.2rem;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.sim-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sim-title a:hover {
+  color: var(--accent);
+}
+
+.sim-desc {
+  font-size: 0.9rem;
+  color: var(--muted);
+  flex: 1;
+}
+
+.sim-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sim-tag {
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 0.16rem 0.5rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--border);
+}
+
+.sim-actions {
+  margin-top: 0.35rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.52rem 0.85rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  transition: transform 0.08s ease;
+}
+
+.btn-link:hover {
+  transform: translateY(-1px);
+}
+
+.btn-link.primary-grow {
+  flex: 1;
+}
+
+.btn-link.ghost {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: var(--border-strong);
+}
+
+.btn-link.amber {
+  background: linear-gradient(160deg, #e08a2c, #b06210);
+  border-color: #9a560d;
+  color: #ffffff;
+}
+
+/* ── Empty State ───────────────────────────────────────────── */
+.no-results {
+  display: none;
+  text-align: center;
+  padding: 2.5rem 1.2rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin-bottom: 1.5rem;
+}
+
+.no-results.visible {
+  display: block;
+}
+
+/* ── Intro Page Layout ─────────────────────────────────────── */
+.intro-layout {
+  margin-top: 1rem;
+  margin-bottom: 1.8rem;
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.intro-article {
+  grid-column: span 8;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.intro-aside {
+  grid-column: span 4;
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.intro-section h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.45rem;
+  color: var(--accent-strong);
+}
+
+.intro-section p + p,
+.intro-section ul,
+.intro-section ol {
+  margin-top: 0.5rem;
+}
+
+.intro-section ul,
+.intro-section ol {
+  padding-left: 1.25rem;
+  color: var(--muted);
+}
+
+.intro-section li + li {
+  margin-top: 0.35rem;
+}
+
+.formula-box {
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.responsive-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 960px) {
+  .intro-article,
+  .intro-aside {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 680px) {
+  .sim-grid {
+    grid-template-columns: 1fr;
+  }
+}

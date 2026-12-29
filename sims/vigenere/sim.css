@@ -1,0 +1,266 @@
+/* ============================================================
+   sims/vigenere/sim.css — Vigenère Cipher Studio styles
+   Uses tokens from ../../src/css/sim-core.css
+   ============================================================ */
+
+.vig-field {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+.mode-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+textarea {
+  width: 100%;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.94rem;
+  padding: 0.55rem 0.65rem;
+  resize: vertical;
+}
+
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+#keywordInput {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.result-box {
+  margin-top: 0.85rem;
+  padding: 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+}
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.result-display {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--accent-strong);
+  word-break: break-all;
+  min-height: 1.8rem;
+}
+
+/* Key Expansion Stack */
+.stack-wrap {
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.stack-legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+.legend-key { color: var(--warm-strong); }
+.legend-in  { color: var(--ink); }
+.legend-out { color: var(--accent-strong); }
+
+.key-expansion {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  font-family: var(--mono);
+}
+
+.char-stack {
+  min-width: 30px;
+  padding: 4px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.char-stack.active-stack {
+  border-color: var(--warm);
+  background: var(--warm-soft);
+  box-shadow: 0 0 0 2px var(--warm-soft);
+}
+
+.char-key { font-size: 0.76rem; font-weight: 700; color: var(--warm-strong); }
+.char-in  { font-size: 0.92rem; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--border); padding-bottom: 1px; }
+.char-out { font-size: 0.92rem; font-weight: 700; color: var(--accent-strong); }
+
+/* Tabula Recta */
+.tabula-wrap {
+  margin-top: 0.75rem;
+  overflow: auto;
+  max-height: 410px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+}
+
+.tabula-recta {
+  display: grid;
+  grid-template-columns: repeat(27, 25px);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  width: max-content;
+}
+
+.t-cell {
+  width: 25px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.t-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.t-head-col {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.t-head-row {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--warm-soft);
+  color: var(--warm-strong);
+  font-weight: 700;
+}
+
+.t-cell.highlight-row {
+  background: var(--warm-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.t-cell.highlight-col {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.t-cell.highlight-intersect {
+  background: var(--warm) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+/* Live Frequency Flattening Bridge */
+.freq-bridge {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.bridge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.peak-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--accent-strong);
+}
+
+.mini-freq-chart {
+  margin-top: 0.45rem;
+  height: 92px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.mini-bar-col {
+  flex: 1 1 0;
+  min-width: 12px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.mini-bar {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  min-height: 2px;
+}
+
+.mini-bar.high-peak {
+  background: var(--warm);
+}
+
+.mini-lbl {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}

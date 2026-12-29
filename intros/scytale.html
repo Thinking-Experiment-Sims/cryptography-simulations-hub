@@ -1,75 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spartan Scytale | Intro</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap"
-        rel="stylesheet">
-    <link rel="icon" type="image/png" href="../assets/favicon.png">
-    <link rel="stylesheet" href="../style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spartan Scytale | Intro — Introduction to Cryptography</title>
+  <meta name="description" content="Background and history of the ancient Spartan Scytale transposition cipher." />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../src/css/sim-core.css" />
+  <link rel="stylesheet" href="../src/css/hub.css" />
 </head>
-
 <body>
-    <div class="container intro-content">
-        <a href="../index.html" class="back-link">← Back to Hub</a>
-
-        <header class="shell">
-        <div class="hero">
-            <div class="hero-top">
-                <div>
-                    <p class="kicker">The Thinking Experiment</p>
-                    <h1>The Spartan Scytale</h1>
-                    <p class="subtitle">An ancient transposition cipher used by the Spartan military.</p>
-                </div>
-            </div>
-        </div></header>
-
-        <section class="intro-section">
-            <h2>History</h2>
-            <p>The scytale (rhymes with "Italy") is one of the earliest known cryptographic devices, used by the
-                Spartans around 400 BC. Unlike the Caesar cipher which changes the <em>identity</em> of letters, the
-                Scytale changes their <em>position</em>. This is known as a <strong>transposition cipher</strong>.</p>
-        </section>
-
-        <section class="intro-section">
-            <h2>The Mechanism</h2>
-            <p>The system consisted of a tapered cylinder (the scytale) and a strip of parchment. To encrypt a message,
-                the sender would wrap the parchment spirally around the rod and write the message lengthwise along the
-                rod.</p>
-            <p>When unwrapped, the strip would appear to contain a random scramble of letters. The only way to decrypt
-                the message was to wrap the strip around a rod of the exact same diameter.</p>
-        </section>
-
-        <section class="intro-section">
-            <h2>Why it Worked</h2>
-            <p>Without the correct rod diameter, the letters wouldn't align to form words. If you wrapped it around a
-                stick that was too thick or too thin, the letters would meet their neighbors incorrectly, keeping the
-                message hidden.</p>
-        </section>
-
-        <section class="intro-section">
-            <h2>See it in Action</h2>
-            <iframe class="responsive-video"
-                src="https://drive.google.com/file/d/12N4yVY7i_S7aenabxpudQ5aVyOHPO1Pb/preview"
-                allow="autoplay; encrypted-media" allowfullscreen></iframe>
-        </section>
-
-        <div class="action-bar">
-            <p>Experience the 3D visualization of wrapping and unwrapping the message.</p>
-            <br>
-            <a href="../sims/scytale/" class="btn-start">Launch Simulation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../index.html">← Back to Crypto Hub</a>
+            <span class="lab-badge">Day 2 · Transposition</span>
+          </div>
+          <h1>The Spartan Scytale</h1>
+          <p class="subtitle">An ancient geometric transposition cipher used by Spartan military commanders around 400 BC.</p>
         </div>
-    </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
 
-        
-        <footer>
-            <p>© 2026 Vladimir Lopez · The Thinking Experiment · Interactive Physics Simulations</p>
-        </footer>
+    <main class="intro-layout">
+      <div class="intro-article">
+        <section class="panel intro-section">
+          <h2>History</h2>
+          <p>The <strong>scytale</strong> (rhymes with "Italy") is one of the earliest known cryptographic devices. Unlike substitution ciphers that replace letters with other letters, the scytale keeps every original letter intact and changes only its <em>position</em>—a <strong>transposition cipher</strong>.</p>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>How the Mechanism Works</h2>
+          <p>The system used a wooden cylinder of a specific diameter (the scytale) and a narrow strip of leather or parchment:</p>
+          <ol>
+            <li>The sender wraps the strip tightly in a spiral around the rod.</li>
+            <li>The message is written <strong>lengthwise</strong> along the rod, across the wrapped turns.</li>
+            <li>When unwrapped, the strip shows an apparently scrambled sequence of letters.</li>
+            <li>To read the message, the receiver wraps the strip around a matching rod of the <strong>exact same diameter</strong>.</li>
+          </ol>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>Why the Key Matters</h2>
+          <p>Here the <strong>key</strong> is the number of faces (circumference/diameter) of the rod. Wrap the strip around a rod that is too thick or too thin and neighboring letters fail to align into readable words.</p>
+        </section>
+      </div>
+
+      <aside class="intro-aside">
+        <section class="panel intro-section">
+          <h2>Ready to Explore?</h2>
+          <p class="hint">Rotate the 3D rod, inspect the 2D row/column grid, and crack 5 intercepted Spartan strips.</p>
+          <div class="button-row">
+            <a href="../sims/scytale/" class="btn-link primary-grow">Launch Scytale Lab →</a>
+          </div>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>Big Question (Day 2)</h2>
+          <p class="callout amber">How can you hide a message without changing a single letter—and how hard is it for an attacker to guess the rod size?</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+  <script src="../src/js/theme.js"></script>
 </body>
-
 </html>

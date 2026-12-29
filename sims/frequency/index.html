@@ -1,120 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Frequency Analysis Simulation | Intro to Cryptography</title>
-    <meta name="description"
-        content="Explore frequency analysis to crack simple substitution ciphers. Analyze letter distributions in English, Spanish, French, and German.">
-    <link rel="icon" type="image/png" href="./assets/favicon-iatsVLjP.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap"
-        rel="stylesheet">
-    <style>
-        /* Home Button Style */
-        .home-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 10000;
-            text-decoration: none;
-            font-size: 24px;
-            background: rgba(0, 0, 0, 0.5);
-            width: 40px;
-            height: 40px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.2s;
-        }
-
-        .home-btn:hover {
-            background: rgba(0, 0, 0, 0.8);
-            border-color: rgba(255, 255, 255, 0.5);
-        }
-    </style>
-  <script type="module" crossorigin src="./assets/index-CcTIBkHn.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B09hh4JR.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frequency Analysis Lab | The Thinking Experiment</title>
+  <meta name="description" content="Crack monoalphabetic substitution ciphers in English, Spanish, French, and German using letter frequency distributions, bigrams, and live substitution mapping." />
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="stylesheet" href="../../src/css/sim-core.css" />
+  <link rel="stylesheet" href="sim.css" />
 </head>
-
 <body>
-    <div id="app">
-        <header class="shell">
-        <div class="hero">
-            <div class="hero-top">
-                <div>
-                    <p class="kicker">The Thinking Experiment</p>
-                    <h1><span class="accent">Frequency</span> Analysis</h1>
-                    <p class="subtitle">Interactive Physics Simulation</p>
-                </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../../index.html" title="Back to Cryptography Hub">← Crypto Hub</a>
+            <span class="lab-badge">Day 4 · The Pivot (Attack)</span>
+          </div>
+          <h1>Frequency Analysis Lab</h1>
+          <p class="subtitle">
+            Switch from cipher user to codebreaker. Compare ciphertext letter distributions and bigrams against a language's fingerprint to recover the hidden substitution key.
+          </p>
+        </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
+
+    <main class="app-layout" aria-label="Frequency Analysis Simulation">
+      <!-- Left Controls Column -->
+      <section class="panel narrow" aria-labelledby="controlsHeading">
+        <h2 id="controlsHeading">Ciphertext &amp; Substitution Key</h2>
+
+        <div class="controls-grid">
+          <label for="languageSelect">
+            Reference Language
+            <select id="languageSelect">
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+            </select>
+          </label>
+          <div class="align-end">
+            <button id="sampleBtn" type="button" class="primary full-w">Load Sample Cipher</button>
+          </div>
+        </div>
+
+        <div class="freq-field">
+          <label for="inputText">Encrypted Message</label>
+          <textarea id="inputText" rows="6" placeholder="Paste encrypted text here or click 'Load Sample Cipher'..."></textarea>
+        </div>
+
+        <div class="button-row compact">
+          <button id="sortBtn" type="button" class="ghost">Sort Charts: A–Z</button>
+          <button id="clearMapBtn" type="button" class="ghost">Clear Mappings</button>
+          <button id="resetBtn" type="button" class="ghost">Reset All</button>
+        </div>
+
+        <div class="freq-field">
+          <div class="sub-header">
+            <span class="field-label">Substitution Key (Cipher → Plain)</span>
+            <span id="mappedCount" class="mapped-pill">0 / 26 mapped</span>
+          </div>
+          <p class="hint">Top letter is from the ciphertext. Type your guessed plaintext letter below it.</p>
+          <div id="substitutionGrid" class="substitution-grid" aria-label="Letter substitution inputs"></div>
+        </div>
+
+        <p id="statusText" class="status" aria-live="polite">Load a sample or paste ciphertext to begin attacking it.</p>
+
+        <div class="button-row compact">
+          <button id="checkSampleBtn" type="button" class="amber hidden">Check vs. Sample Key</button>
+          <button id="revealSampleBtn" type="button" class="ghost hidden">Reveal Solution</button>
+        </div>
+      </section>
+
+      <!-- Right Charts & Live Decoded View -->
+      <section class="panel wide" aria-labelledby="chartsHeading">
+        <div class="panel-head">
+          <h2 id="chartsHeading">Frequency Fingerprint &amp; Decoded Text</h2>
+          <p class="info-line">Hover any bar for exact percentages. Click a bar in Message Frequency to jump to that letter's substitution box.</p>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <span class="field-label">Standard Frequency (<span id="currentLangLabel">English</span>)</span>
+            <div id="standardChart" class="freq-chart" role="img" aria-label="Standard language letter frequency bar chart"></div>
+          </div>
+          <div class="chart-card">
+            <span class="field-label">Message Frequency (<span id="letterTotalLabel">0 letters</span>)</span>
+            <div id="messageChart" class="freq-chart" role="img" aria-label="Ciphertext letter frequency bar chart"></div>
+          </div>
+        </div>
+
+        <!-- Bigrams & Double Letters Clues -->
+        <div class="clues-row">
+          <div class="clue-box">
+            <span class="field-label">Top Cipher Bigrams</span>
+            <div id="bigramsList" class="chip-list"><span class="hint">No ciphertext yet</span></div>
+          </div>
+          <div class="clue-box">
+            <span class="field-label">Double Letters</span>
+            <div id="doublesList" class="chip-list"><span class="hint">None found</span></div>
+          </div>
+        </div>
+
+        <!-- Live Decoded Output -->
+        <div class="decoded-box">
+          <div class="decoded-head">
+            <span class="field-label">Live Decoded Result <span class="legend-note">(teal = your mapped guesses · muted = unmapped ciphertext)</span></span>
+            <button id="copyBtn" type="button" class="ghost">Copy Decoded</button>
+          </div>
+          <div id="decodedDisplay" class="decoded-display mono" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Tabs: Guided Discovery, Encode Tool, Theory -->
+      <section class="panel full">
+        <div class="tab-nav" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="discovery">Guided Discovery</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="encode">Encode with Current Key</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">Attack Strategy</button>
+        </div>
+
+        <div id="discoveryTab" class="tab-panel active" role="tabpanel">
+          <h2>Discovery Prompts</h2>
+          <details open>
+            <summary>1) Why the top bar isn't always "E"</summary>
+            <p>Load the <strong>English Sample Cipher</strong>, click <strong>Sort Charts: Frequency</strong>, and compare the top 4 bars in both charts.</p>
+            <p><strong>Question:</strong> Does the most common ciphertext letter match <code>E</code>? What about the 2nd, 3rd, and 4th most common letters—why do small rank swaps happen?</p>
+          </details>
+          <details>
+            <summary>2) Combining letter frequency with short words</summary>
+            <p>Look for single-letter words (<code>A</code> or <code>I</code>) and repeating 3-letter words (often <code>THE</code> or <code>AND</code>) in the Live Decoded Result.</p>
+            <p><strong>Question:</strong> Once you identify <code>THE</code>, how many new letters do you unlock at once—and how does that cascade into cracking the rest of the message?</p>
+          </details>
+          <details>
+            <summary>3) Sample length matters</summary>
+            <p>Delete everything in the Encrypted Message box except the first 5 words.</p>
+            <p><strong>Question:</strong> How reliable is the Message Frequency chart on 25 letters vs. 250 letters?</p>
+          </details>
+        </div>
+
+        <div id="encodeTab" class="tab-panel" role="tabpanel">
+          <h2>Encode Plaintext with Your Discovered Key</h2>
+          <p class="hint">Once you've mapped letters above, type any plaintext below to encrypt it using the inverse of your substitution table.</p>
+          <div class="encode-grid">
+            <label for="encodeInput">
+              Plaintext to Encode
+              <textarea id="encodeInput" rows="3" placeholder="Type a secret message to encrypt with your current key..."></textarea>
+            </label>
+            <div class="encode-out-wrap">
+              <div class="decoded-head">
+                <span class="field-label">Encoded Ciphertext</span>
+                <button id="copyEncodedBtn" type="button" class="ghost">Copy Encoded</button>
+              </div>
+              <div id="encodedOutput" class="decoded-display mono"></div>
             </div>
-        </div></header>
+          </div>
+        </div>
 
-        <main>
-            <section class="control-column">
-                <div class="card">
-                    <label for="input-text">Encrypted Message</label>
-                    <textarea id="input-text" placeholder="Paste encrypted text here..." rows="8"></textarea>
-                </div>
+        <div id="theoryTab" class="tab-panel" role="tabpanel">
+          <h2>How Codebreakers Break Substitution Ciphers</h2>
+          <p>A monoalphabetic substitution replaces each letter consistently throughout the message, preserving the statistical structure of the language.</p>
+          <p class="callout">
+            <strong>Three-step attack workflow:</strong> (1) Sort frequencies to get starting hypotheses (<code>E, T, A, O, I, N</code> in English),
+            (2) test 1- and 3-letter words plus top bigrams/doubles, and
+            (3) verify every mapping is <strong>1-to-1 (bijective)</strong>—no two ciphertext letters can represent the same plaintext letter.
+          </p>
+        </div>
+      </section>
+    </main>
 
-                <div class="card substitution-card">
-                    <label>Substitution Tool</label>
-                    <p class="hint">Map an <strong>Encrypted</strong> letter to a <strong>Decoded</strong> letter.</p>
-                    <div id="substitution-grid" class="substitution-grid">
-                        <!-- JS will populate this -->
-                    </div>
-                </div>
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
 
-                <div class="card help-card">
-                    <h3>How to use:</h3>
-                    <ul>
-                        <li>Compare the <strong>Message Frequency</strong> with the <strong>Standard Frequency</strong>.
-                        </li>
-                        <li>Find the most common letter in your message and try mapping it to 'E' in the
-                            <strong>Substitution Tool</strong> above.
-                        </li>
-                        <li>The label (e.g., <span class="accent-text">A</span>) is from the <strong>Encrypted</strong>
-                            message. Enter the letter you think it should be in the box.</li>
-                        <li>Look for common patterns and small words like "THE", "AND", or "IS".</li>
-                    </ul>
-                </div>
-            </section>
-
-            <section class="visualization-column">
-                <div class="charts-container">
-                    <div class="chart-wrapper">
-                        <label>Standard Frequency (<span id="current-lang-label">English</span>)</label>
-                        <div id="standard-chart" class="freq-chart"></div>
-                    </div>
-                    <div class="chart-wrapper">
-                        <label>Message Frequency</label>
-                        <div id="message-chart" class="freq-chart"></div>
-                    </div>
-                </div>
-
-                <div class="decoded-view-container">
-                    <div class="view-header">
-                        <label>Live Decoded Result</label>
-                        <button id="copy-btn" class="btn btn-sm">Copy Result</button>
-                    </div>
-                    <div id="decoded-display" class="decoded-display">
-                        <!-- Live update of substitutions -->
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
-    <a href="../../" title="Back to Hub" class="home-btn">🏠</a>
-
-        
-        <footer>
-            <p>© 2026 Vladimir Lopez · The Thinking Experiment · Interactive Physics Simulations</p>
-        </footer>
+  <script src="../../src/js/theme.js"></script>
+  <script src="../../src/js/crypto.js"></script>
+  <script src="app.js"></script>
 </body>
-
 </html>

@@ -1,143 +1,172 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="./assets/favicon-iatsVLjP.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caesar Wheel | The Thinking Experiment</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;600&display=swap"
-        rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-  <script type="module" crossorigin src="./assets/index-40DoC_EL.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C5cccRRO.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caesar Wheel | The Thinking Experiment</title>
+  <meta name="description" content="Interactive dual-ring Caesar cipher wheel simulation with modular arithmetic, shift controls, and solvable decryption challenges." />
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="stylesheet" href="../../src/css/sim-core.css" />
+  <link rel="stylesheet" href="sim.css" />
 </head>
-
 <body>
-    <!-- Hero Section -->
-    <div class="relative w-full h-80 overflow-hidden mb-8">
-        <img alt="Cryptography Lab Background" class="absolute inset-0 w-full h-full object-cover opacity-40"
-            src="./assets/hero-bg-B-uf3tgu.png" style="filter: brightness(0.6); opacity: 0.6;">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-transparent to-transparent"></div>
-        <div class="absolute bottom-0 left-0 p-8 w-full max-w-7xl mx-auto">
-            <h1
-                class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 mb-2">
-                Caesar Wheel</h1>
-            <p class="text-xl text-slate-300 max-w-2xl">Explore one of the oldest substitution ciphers used by Julius
-                Caesar. Master the art of shifting the alphabet.</p>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../../index.html" title="Back to Cryptography Hub">← Crypto Hub</a>
+            <span class="lab-badge">Day 3 · Substitution Cipher</span>
+          </div>
+          <h1>Caesar Wheel</h1>
+          <p class="subtitle">
+            Rotate the inner ciphertext ring against the fixed outer plaintext ring to see how a shift key turns modular addition into a physical substitution device.
+          </p>
         </div>
-    </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
 
-    <!-- Navigation Buttons -->
-    <div class="max-w-7xl mx-auto px-8 mb-8 flex gap-4">
-        <button id="btn-learn"
-            class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg transition-colors flex items-center gap-2">
-            <span class="material-symbols-outlined">lightbulb</span> How it Works
-        </button>
-        <button id="btn-challenge"
-            class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-blue-500/20">
-            <span class="material-symbols-outlined">psychology</span> Challenge Mode
-        </button>
-    </div>
+    <main class="app-layout" aria-label="Caesar Wheel Simulation">
+      <!-- Controls -->
+      <section class="panel narrow" aria-labelledby="controlsHeading">
+        <h2 id="controlsHeading">Controls</h2>
+        <p class="hint">Outer ring = <strong>Plaintext</strong> · Inner ring = <strong>Ciphertext</strong>.</p>
 
-    <main>
-        <div class="controls-panel card">
-            <div class="input-group">
-                <label for="message-input">Message</label>
-                <textarea id="message-input" placeholder="Enter message to encrypt/decrypt..."></textarea>
-                <div class="char-count-info"
-                    style="font-size: 0.7rem; color: var(--text-dim); margin-top: 5px; text-align: right;">
-                    <span id="char-current">0</span>/<span id="char-max">120</span>
-                </div>
-            </div>
-
-            <div class="setting">
-                <label for="shift-slider">Shift Value (Rotation)</label>
-                <div class="slider-container">
-                    <input type="range" id="shift-slider" min="0" max="25" value="3">
-                    <span id="shift-value">3</span>
-                </div>
-            </div>
-
-            <div class="setting">
-                <label>Operation</label>
-                <div class="toggle-switch">
-                    <button id="mode-encode" class="active">Encode</button>
-                    <button id="mode-decode">Decode</button>
-                </div>
-            </div>
+        <div class="caesar-field">
+          <label for="messageInput">Message (max 120 characters)</label>
+          <textarea id="messageInput" rows="4" maxlength="120" placeholder="Enter message to encrypt or decrypt...">HELLO WORLD</textarea>
+          <div class="char-counter"><span id="charCurrent">11</span>/120</div>
         </div>
 
-        <div class="visualization-area">
-            <div class="wheel-container card">
-                <svg id="caesar-wheel-svg" viewBox="0 0 400 400">
-                    <!-- SVG content will be generated by JS for better control -->
-                </svg>
-                <div class="wheel-instructions"
-                    style="position: absolute; bottom: 20px; color: var(--text-dim); font-size: 0.8rem;">
-                    Click & Drag to Rotate Wheel
-                </div>
-            </div>
+        <label class="range-label" for="shiftSlider">
+          Shift key k: <span id="shiftValue">3</span> (<span id="shiftMapBadge" class="mono">A → D</span>)
+          <input id="shiftSlider" type="range" min="0" max="25" value="3" />
+        </label>
 
-            <div class="output-container card">
-                <label class="output-label" id="output-label">Encoded Message</label>
-                <div id="output-text" class="output-text"></div>
-                <button id="btn-copy" class="nav-btn" style="margin-top: 15px; width: 100%;">Copy Message</button>
-            </div>
+        <div class="button-row compact">
+          <button id="shiftMinusBtn" type="button" class="ghost" aria-label="Decrease shift by 1">−1 Shift</button>
+          <button id="shiftPlusBtn" type="button" class="ghost" aria-label="Increase shift by 1">+1 Shift</button>
+          <button id="shiftResetBtn" type="button" class="ghost">ROT3</button>
         </div>
+
+        <div class="caesar-field">
+          <span class="field-label">Operation</span>
+          <div class="mode-group" role="group" aria-label="Cipher operation">
+            <button id="modeEncode" type="button" class="primary" aria-pressed="true">Encode (+k)</button>
+            <button id="modeDecode" type="button" class="ghost" aria-pressed="false">Decode (−k)</button>
+          </div>
+        </div>
+
+        <div class="output-box">
+          <div class="output-head">
+            <span id="outputLabel" class="field-label">Encoded Message (Ciphertext)</span>
+            <button id="copyBtn" type="button" class="ghost">Copy</button>
+          </div>
+          <div id="outputText" class="output-text mono" aria-live="polite">KHOOR ZRUOG</div>
+        </div>
+      </section>
+
+      <!-- Interactive Wheel -->
+      <section class="panel wide" aria-labelledby="wheelHeading">
+        <div class="panel-head">
+          <h2 id="wheelHeading">Interactive Cipher Disk</h2>
+          <p class="info-line">Click or touch and drag the wheel to rotate it, or use the shift slider. The highlighted wedge shows where <strong>Plaintext A</strong> lands.</p>
+        </div>
+
+        <div class="wheel-stage">
+          <svg id="caesarWheelSvg" class="wheel-svg" viewBox="0 0 420 420" role="img"
+               aria-label="Caesar cipher wheel with outer plaintext ring and rotating inner ciphertext ring"></svg>
+        </div>
+
+        <dl class="metrics-grid" aria-label="Shift parameters">
+          <div><dt>Active Key</dt><dd id="metricKey">k = 3 (ROT3)</dd></div>
+          <div><dt>Sample Mapping</dt><dd id="metricMapping" class="mono">A → D, Z → C</dd></div>
+          <div><dt>Formula</dt><dd id="metricFormula" class="mono">(x + 3) mod 26</dd></div>
+        </dl>
+      </section>
+
+      <!-- Tabs: Guided Discovery, Challenge Mode, Theory -->
+      <section class="panel full">
+        <div class="tab-nav" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="discovery">Guided Discovery</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="challenge">Challenge Mode (4 Ciphers)</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">How It Works</button>
+        </div>
+
+        <div id="discoveryTab" class="tab-panel active" role="tabpanel">
+          <h2>Discovery Prompts</h2>
+          <details open>
+            <summary>1) Wrap-around at the end of the alphabet</summary>
+            <p>Set shift to <code>3</code> and type <code>XYZ</code> in Encode mode.</p>
+            <p><strong>Question:</strong> Why does <code>Z</code> become <code>C</code> instead of running off the end of the alphabet?</p>
+          </details>
+          <details>
+            <summary>2) Self-inverting shift (ROT13)</summary>
+            <p>Rotate the wheel to shift <code>13</code> and compare Encode vs. Decode on the same message.</p>
+            <p><strong>Question:</strong> Why does shift 13 produce the exact same result whether you encode or decode?</p>
+          </details>
+          <details>
+            <summary>3) Brute-forcing an unknown shift</summary>
+            <p>Switch to Decode mode, paste <code>AXGZ</code> or any short ciphertext, and drag the shift slider from 0 to 25.</p>
+            <p><strong>Question:</strong> How long did it take to test all 25 possible keys—and what does that tell you about Caesar's security?</p>
+          </details>
+        </div>
+
+        <div id="challengeTab" class="tab-panel" role="tabpanel">
+          <div class="challenge-head">
+            <h2>Caesar Decryption Challenges</h2>
+            <div class="challenge-badges">
+              <span class="badge-pill">Challenge <strong id="challengeNumber">1</strong> / <strong id="challengeTotal">4</strong></span>
+              <span class="badge-pill warm">Score: <strong id="challengeScore">0</strong></span>
+            </div>
+          </div>
+          <p id="challengeHintLine">Can you decrypt this intercepted message? Hint: <strong id="hintShift">shift = 3</strong>.</p>
+
+          <div class="challenge-cipher-box">
+            <div id="challengeCipher" class="challenge-code mono">KHOOR ZRUOG</div>
+            <button id="loadChallengeBtn" type="button" class="ghost">Load into Wheel</button>
+          </div>
+
+          <div class="challenge-form">
+            <label for="challengeInput" class="sr-only">Your decrypted answer</label>
+            <input type="text" id="challengeInput" placeholder="Type the decrypted message..." />
+            <button id="submitChallengeBtn" type="button" class="primary">Check Answer</button>
+            <button id="nextChallengeBtn" type="button" class="amber hidden">Next Challenge →</button>
+          </div>
+
+          <p id="challengeFeedback" class="status hidden" aria-live="polite"></p>
+
+          <div id="challengeComplete" class="callout hidden">
+            <h3>All 4 Challenges Solved!</h3>
+            <p>Final score: <strong id="finalScore">4</strong>/<strong id="finalTotal">4</strong>. Ready to break arbitrary substitutions on Day 4?</p>
+            <div class="button-row compact">
+              <button id="resetChallengeBtn" type="button" class="ghost">Play Again</button>
+              <a href="../frequency/" class="btn-link amber">Next: Frequency Analysis →</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="theoryTab" class="tab-panel" role="tabpanel">
+          <h2>How the Caesar Wheel Works</h2>
+          <p>Assign each letter a number: <code>A = 0, B = 1, ..., Z = 25</code>.</p>
+          <p class="callout">
+            <strong>Encode:</strong> Find your plaintext letter on the <strong>Outer Ring</strong> and read the aligned ciphertext letter on the <strong>Inner Ring</strong>: <span class="mono">E(x) = (x + k) mod 26</span>.<br />
+            <strong>Decode:</strong> Find your ciphertext letter on the <strong>Inner Ring</strong> and read back out to the <strong>Outer Ring</strong>: <span class="mono">D(y) = (y − k + 26) mod 26</span>.
+          </p>
+        </div>
+      </section>
     </main>
 
-    <div id="modal-learn" class="modal hidden">
-        <div class="modal-content">
-            <span class="close-modal">&times;</span>
-            <h2>The Caesar Cipher</h2>
-            <p style="margin: 20px 0;">Named after Julius Caesar, this is one of the simplest and most famous
-                encryption techniques. It's a <strong>substitution cipher</strong> where each letter in the message
-                is replaced by a letter some fixed number of positions down the alphabet.</p>
-            <h3>How to use the Wheel</h3>
-            <ul style="margin: 15px 0 15px 20px; color: var(--text-main);">
-                <li><strong>Outer Ring:</strong> Represents the original plaintext letters.</li>
-                <li><strong>Inner Ring:</strong> Represents the shifted ciphertext letters.</li>
-                <li><strong>The Shift:</strong> Rotating the inner wheel changes the "Key". For example, a shift of
-                    3 (ROT3) means A becomes D, B becomes E, and so on.</li>
-            </ul>
-            <p>The "Key" is simply the number of positions you shift. To decode, you just shift back the same
-                amount!</p>
-        </div>
-    </div>
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
 
-    <div id="modal-challenge" class="modal hidden">
-        <div class="modal-content">
-            <span class="close-modal">&times;</span>
-            <h2>Cipher Challenge</h2>
-            <div id="challenge-area">
-                <p id="challenge-desc">Can you decrypt this message? We think the shift was <span id="hint-shift"
-                        class="accent">?</span>.</p>
-                <div id="challenge-cipher" class="output-text"
-                    style="margin: 20px 0; text-align: center; letter-spacing: 2px;"></div>
-                <div class="input-group">
-                    <input type="text" id="challenge-input"
-                        style="width: 100%; padding: 12px; background: var(--bg-input); border: 1px solid var(--border-color); color: white; border-radius: 6px;"
-                        placeholder="Your answer...">
-                </div>
-                <button id="btn-submit-challenge" class="nav-btn special"
-                    style="width: 100%; margin-top: 15px;">Submit</button>
-                <div id="challenge-feedback" style="margin-top: 15px; text-align: center;"></div>
-            </div>
-        </div>
-    </div>
-
-    
-        
-        <footer>
-            <p>© 2026 Vladimir Lopez · The Thinking Experiment · Interactive Physics Simulations</p>
-        </footer>
-    </div>
-    <a href="../../" title="Back to Hub"
-        style="position: fixed; top: 20px; right: 20px; z-index: 10000; text-decoration: none; font-size: 24px; background: rgba(0,0,0,0.5); width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); transition: all 0.2s;">🏠</a>
+  <script src="../../src/js/theme.js"></script>
+  <script src="../../src/js/crypto.js"></script>
+  <script src="app.js"></script>
 </body>
-
 </html>

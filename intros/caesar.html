@@ -1,71 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caesar Shift | Intro</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap"
-        rel="stylesheet">
-    <link rel="icon" type="image/png" href="../assets/favicon.png">
-    <link rel="stylesheet" href="../style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caesar Shift | Intro — Introduction to Cryptography</title>
+  <meta name="description" content="Background and modular arithmetic behind the Caesar shift substitution cipher." />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../src/css/sim-core.css" />
+  <link rel="stylesheet" href="../src/css/hub.css" />
 </head>
-
 <body>
-    <div class="container intro-content">
-        <a href="../index.html" class="back-link">← Back to Hub</a>
-
-        <header class="shell">
-        <div class="hero">
-            <div class="hero-top">
-                <div>
-                    <p class="kicker">The Thinking Experiment</p>
-                    <h1>The Caesar Shift</h1>
-                    <p class="subtitle">One of the simplest and most widely known encryption techniques.</p>
-                </div>
-            </div>
-        </div></header>
-
-        <section class="intro-section">
-            <h2>History</h2>
-            <p>Named after Julius Caesar, who used it in his private correspondence, the Caesar Shift is a type of
-                <strong>substitution cipher</strong>. Caesar would shift each letter of his message by a fixed number of
-                positions down the alphabet. For example, with a shift of 3, 'A' would be replaced by 'D', 'B' would
-                become 'E', and so on.
-            </p>
-        </section>
-
-        <section class="intro-section">
-            <h2>How it Works</h2>
-            <p>The encryption can be represented using modular arithmetic by first transforming the letters into
-                numbers, according to the scheme, A = 0, B = 1, ..., Z = 25.</p>
-            <p>Encryption of a letter <code>x</code> by a shift <code>n</code> can be described mathematically as:</p>
-            <p><code>E_n(x) = (x + n) mod 26</code></p>
-            <p>Decryption is performed similarly:</p>
-            <p><code>D_n(x) = (x - n) mod 26</code></p>
-        </section>
-
-        <section class="intro-section">
-            <h2>The Wheel</h2>
-            <p>To make this process easier, cipher discs or "Caesar Wheels" were invented. These consist of two rotating
-                disks with the alphabet written on them. By aligning the inner disk relative to the outer disk, one can
-                quickly encrypt and decrypt messages without doing mental math.</p>
-        </section>
-
-        <div class="action-bar">
-            <p>Ready to try it yourself? Use the interactive wheel to encrypt your own secret messages.</p>
-            <br>
-            <a href="../sims/caesar/" class="btn-start">Launch Simulation</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../index.html">← Back to Crypto Hub</a>
+            <span class="lab-badge">Day 3 · Substitution</span>
+          </div>
+          <h1>The Caesar Shift</h1>
+          <p class="subtitle">Replacing every letter in a message by shifting a fixed number of steps around the alphabet.</p>
         </div>
-    </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
 
-        
-        <footer>
-            <p>© 2026 Vladimir Lopez · The Thinking Experiment · Interactive Physics Simulations</p>
-        </footer>
+    <main class="intro-layout">
+      <div class="intro-article">
+        <section class="panel intro-section">
+          <h2>History</h2>
+          <p>Named after Julius Caesar, who used a shift of 3 in his private military correspondence, the Caesar cipher is a classic <strong>monoalphabetic substitution cipher</strong>. With shift 3, <code>A → D</code>, <code>B → E</code>, and the end of the alphabet wraps back around so <code>X → A</code>, <code>Y → B</code>, <code>Z → C</code>.</p>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>Modular Arithmetic Model</h2>
+          <p>Assign each letter a number from <code>A = 0</code> to <code>Z = 25</code>. For any shift key <code>k</code> (0 to 25):</p>
+          <div class="formula-box">
+            Encrypt: E(x) = (x + k) mod 26<br />
+            Decrypt: D(y) = (y − k + 26) mod 26
+          </div>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>The Cipher Wheel</h2>
+          <p>A two-ring cipher disk turns modular arithmetic into a physical rotation: align the outer <strong>Plaintext</strong> ring with the rotated inner <strong>Ciphertext</strong> ring to encode or decode without mental math.</p>
+        </section>
+      </div>
+
+      <aside class="intro-aside">
+        <section class="panel intro-section">
+          <h2>Ready to Explore?</h2>
+          <p class="hint">Drag the wheel or slide the shift key to encrypt messages and solve the Challenge Mode puzzles.</p>
+          <div class="button-row">
+            <a href="../sims/caesar/" class="btn-link primary-grow">Launch Caesar Wheel →</a>
+          </div>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>Big Question (Day 3)</h2>
+          <p class="callout amber">There are only 25 non-zero shifts in the English alphabet. Why does a Caesar cipher feel secure at first glance—and why is its keyspace a fatal flaw?</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+  <script src="../src/js/theme.js"></script>
 </body>
-
 </html>
