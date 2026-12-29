@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diffie–Hellman Key Exchange | Intro — Introduction to Cryptography</title>
+  <meta name="description" content="How Alice and Bob agree on a shared secret over a public channel using modular exponentiation, and why authentication prevents Eve-in-the-middle attacks." />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../src/css/sim-core.css" />
+  <link rel="stylesheet" href="../src/css/hub.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../index.html">← Back to Crypto Hub</a>
+            <span class="lab-badge">Day 9 · Public-Key Cryptography</span>
+          </div>
+          <h1>Diffie–Hellman Key Exchange</h1>
+          <p class="subtitle">Creating a shared secret in plain sight using the one-way asymmetry of modular exponentiation.</p>
+        </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
+
+    <main class="intro-layout">
+      <div class="intro-article">
+        <section class="panel intro-section">
+          <h2>The Key Distribution Breakthrough</h2>
+          <p>For thousands of years, secure communication seemed to require Alice and Bob to meet privately beforehand to exchange a secret key. In 1976, Whitfield Diffie and Martin Hellman published a public method allowing two strangers to construct the exact same secret number over a tapped wire.</p>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>How the Math Works</h2>
+          <p>Alice and Bob publicly agree on a prime modulus <code>p</code> and generator <code>g</code>:</p>
+          <ol>
+            <li><strong>Alice</strong> picks a private secret <code>a</code> and sends <code>A = gᵃ mod p</code>.</li>
+            <li><strong>Bob</strong> picks a private secret <code>b</code> and sends <code>B = gᵇ mod p</code>.</li>
+            <li>Alice computes <code>Bᵃ mod p</code>; Bob computes <code>Aᵇ mod p</code>. Both equal <code>gᵃᵇ mod p</code>!</li>
+          </ol>
+          <div class="formula-box">
+            Example (p = 23, g = 5): a = 4 → A = 4; b = 6 → B = 8 → Shared key = 8⁴ mod 23 = 4⁶ mod 23 = 2
+          </div>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>Why Eve Can't Just Reverse It—and the MITM Catch</h2>
+          <p>Computing <code>gᵃ mod p</code> takes milliseconds even for a 600-digit prime, while finding <code>a</code> from <code>(p, g, A)</code> by brute force takes far longer than the age of the universe. However, if Eve actively intercepts and swaps in her own public number <code>E</code>, both Alice and Bob see <em>Connected</em> while actually talking through Eve—which is why modern HTTPS pairs Diffie–Hellman with authentication.</p>
+        </section>
+      </div>
+
+      <aside class="intro-aside">
+        <section class="panel intro-section">
+          <h2>Ready to Explore?</h2>
+          <p class="hint">Test toy and 10-digit primes, race Eve's Web Worker brute-force attack, and trigger Eve-in-the-middle mode.</p>
+          <div class="button-row">
+            <a href="../sims/diffie-hellman/" class="btn-link primary-grow">Launch Diffie–Hellman Lab →</a>
+          </div>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>Big Question (Day 9)</h2>
+          <p class="callout amber">How can two people agree on a secret number while an eavesdropper hears every word they say—and what happens if Eve can also edit messages?</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+  <script src="../src/js/theme.js"></script>
+</body>
+</html>

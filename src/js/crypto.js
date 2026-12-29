@@ -28,7 +28,6 @@
     const grid = Array.from({ length: n }, () => []);
 
     if (mode === "decode") {
-      // Compute row sizes matching row-major fill
       const rowSizes = new Array(n).fill(0);
       let remaining = clean.length;
       for (let f = 0; f < n; f++) {
@@ -172,7 +171,6 @@
     }
   };
 
-  // Fixed bijective derangements (every plaintext letter maps to a distinct ciphertext letter, never itself)
   const SAMPLE_PLAINTEXTS = {
     en: {
       plaintext:
@@ -313,7 +311,10 @@
       .join("");
   }
 
-  /* ── 4. VIGENERE CIPHER (POLYALPHABETIC) ──────────────────── */
+  /* ── 4. VIGENERE CIPHER & KASISKI CRACKING ────────────────── */
+
+  const VIGENERE_DEFAULT_PASSAGE =
+    "WHEN SIMPLE SUBSTITUTION CIPHERS ARE USED ON A LONG PASSAGE OF ENGLISH TEXT, EVERY LETTER E ALWAYS TURNS INTO THE EXACT SAME CIPHER LETTER AND STANDS OUT LIKE A TALL TOWER IN THE FREQUENCY CHART. A POLYALPHABETIC CIPHER LIKE VIGENERE SWITCHES BETWEEN SEVERAL DIFFERENT SHIFT ALPHABETS USING A REPEATING KEYWORD SO THOSE FAMILIAR PEAKS GET SPREAD OUT ACROSS THE ALPHABET.";
 
   function sanitizeAlpha(text) {
     return String(text || "").toUpperCase().replace(/[^A-Z]/g, "");
@@ -355,9 +356,132 @@
     return out;
   }
 
+  /**
+   * Kasiski repeat finder: locates maximal repeated groups of length >= minLength
+   * (3 or 4, default 4) in A-Z stripped ciphertext, reporting 0-based positions
+   * and consecutive distances without recommending a key length.
+   */
+  function findRepeatedGroups(ciphertext, minLength) {
+    const clean = sanitizeAlpha(ciphertext);
+    const minLen = minLength === 3 ? 3 : 4;
+    if (clean.length < minLen * 2) return [];
+
+    // Collect positions for substrings of length minLen..maxLen
+    const maxLen = Math.min(16, Math.floor(clean.length / 2));
+    const mapByLen = new Map();
+
+    for (let len = minLen; len <= maxLen; len++) {
+      const counts = new Map();
+      for (let i = 0; i <= clean.length - len; i++) {
+        const sub = clean.slice(i, i + len);
+        let list = counts.get(sub);
+        if (!list) {
+          list = [];
+          counts.set(sub, list);
+        }
+        list.push(i);
+      }
+      const repeated = new Map();
+      for (const [sub, positions] of counts.entries()) {
+        if (positions.length >= 2) repeated.set(sub, positions);
+      }
+      if (repeated.size === 0) break;
+      mapByLen.set(len, repeated);
+    }
+
+    // Keep maximal repeats: drop substring S only if every occurrence of S
+    // shares the same preceding char or the same following char (meaning a longer
+    // repeat has the exact same occurrence count and covers all of S's positions).
+    const results = [];
+    for (const [len, repeated] of mapByLen.entries()) {
+      for (const [sub, positions] of repeated.entries()) {
+        let sameLeft = positions[0] > 0;
+        if (sameLeft) {
+          const leftCh = clean[positions[0] - 1];
+          for (let j = 1; j < positions.length; j++) {
+            if (positions[j] === 0 || clean[positions[j] - 1] !== leftCh) {
+              sameLeft = false;
+              break;
+            }
+          }
+        }
+        let sameRight = positions[positions.length - 1] + len < clean.length;
+        if (sameRight) {
+          const rightCh = clean[positions[0] + len];
+          for (let j = 1; j < positions.length; j++) {
+            if (positions[j] + len >= clean.length || clean[positions[j] + len] !== rightCh) {
+              sameRight = false;
+              break;
+            }
+          }
+        }
+        if (sameLeft || sameRight) continue;
+
+        const distances = [];
+        for (let j = 1; j < positions.length; j++) {
+          distances.push(positions[j] - positions[j - 1]);
+        }
+        results.push({
+          group: sub,
+          length: len,
+          positions,
+          distances
+        });
+      }
+    }
+
+    results.sort(
+      (a, b) => b.length - a.length || b.positions.length - a.positions.length || a.positions[0] - b.positions[0]
+    );
+    return results;
+  }
+
+  function splitIntoColumns(ciphertext, keyLength) {
+    const clean = sanitizeAlpha(ciphertext);
+    const k = Math.max(1, Math.min(12, Math.floor(Number(keyLength) || 1)));
+    const cols = Array.from({ length: k }, () => "");
+    for (let i = 0; i < clean.length; i++) {
+      cols[i % k] += clean[i];
+    }
+    return cols;
+  }
+
+  function shiftColumnFrequencies(columnText, shift) {
+    const s = normalizeShift(shift);
+    const shiftedText = caesarTransform(columnText, s, "decode");
+    const freq = computeLetterFrequencies(shiftedText);
+    return {
+      shift: s,
+      keyLetter: ALPHABET[s],
+      shiftedText,
+      counts: freq.counts,
+      percentages: freq.percentages,
+      total: freq.total
+    };
+  }
+
+  function decryptWithColumnShifts(ciphertext, shifts) {
+    const clean = sanitizeAlpha(ciphertext);
+    const k = Math.max(1, (shifts && shifts.length) || 1);
+    const normShifts = Array.from({ length: k }, (_, i) => normalizeShift((shifts && shifts[i]) || 0));
+    const keyword = normShifts.map((s) => ALPHABET[s]).join("");
+    const letters = [];
+    let plaintext = "";
+    for (let i = 0; i < clean.length; i++) {
+      const col = i % k;
+      const cIdx = ALPHABET.indexOf(clean[i]);
+      const pIdx = (cIdx - normShifts[col] + 26) % 26;
+      const plain = ALPHABET[pIdx];
+      plaintext += plain;
+      letters.push({ cipher: clean[i], plain, col, keyChar: ALPHABET[normShifts[col]] });
+    }
+    return { plaintext, keyword, letters };
+  }
+
   /* ── 5. QUANTUM KEY DISTRIBUTION (BB84 PROTOCOL) ──────────── */
 
   const BB84_BASES = ["+", "x"];
+  const BB84_ABORT_THRESHOLD = 0.11; // 11% Shor-Preskill QBER bound
 
   const BB84_STATES = {
     H:   { name: "H",   symbol: "→", angle: 0,   bit: 0, basis: "+" },
@@ -383,103 +507,335 @@
     return rand() < 0.5 ? BB84_STATES.P45 : BB84_STATES.M45;
   }
 
-  function bb84TheoreticalMissProb(checkedBits) {
+  /** Expected QBER fraction e = f/4 + n - fn/2 where f, n in [0, 1]. */
+  function bb84ExpectedErrorRate(f, n) {
+    const fClamped = Math.max(0, Math.min(1, Number(f) || 0));
+    const nClamped = Math.max(0, Math.min(1, Number(n) || 0));
+    return fClamped / 4 + nClamped - (fClamped * nClamped) / 2;
+  }
+
+  /** Standard error of binomial proportion: sqrt(e * (1 - e) / k). */
+  function bb84StandardError(e, k) {
+    const count = Math.floor(Number(k) || 0);
+    if (count <= 0) return 0;
+    const p = Math.max(0, Math.min(1, Number(e) || 0));
+    return Math.sqrt((p * (1 - p)) / count);
+  }
+
+  /** P(miss Eve on k test bits) = (1 - f/4)^k (meaningful when n = 0). */
+  function bb84TheoreticalMissProb(checkedBits, eveRate) {
     const k = Math.max(0, Math.floor(Number(checkedBits) || 0));
-    return Math.pow(0.75, k);
+    const f = eveRate === undefined ? 1 : Math.max(0, Math.min(1, Number(eveRate) || 0));
+    return Math.pow(1 - f / 4, k);
   }
 
   function bb84RunProtocol(options) {
     const opts = options || {};
-    const length = Math.max(4, Math.min(64, Math.floor(Number(opts.length) || 16)));
-    const evePresent = Boolean(opts.evePresent);
+    const length = Math.max(4, Math.min(10000, Math.floor(Number(opts.length) || 20)));
+    const eveRate =
+      opts.eveRate !== undefined
+        ? Math.max(0, Math.min(1, Number(opts.eveRate) || 0))
+        : opts.evePresent
+        ? 1
+        : 0;
+    const noiseRate = Math.max(0, Math.min(0.1, Number(opts.noiseRate) || 0));
     const rng = opts.rng || Math.random;
     const testFraction = opts.testFraction !== undefined ? opts.testFraction : 0.5;
+    const keepDetailed = length <= 50;
 
-    const alice = [];
-    const eve = [];
-    const bob = [];
-    const sifted = [];
+    const alice = keepDetailed ? [] : null;
+    const eve = keepDetailed ? [] : null;
+    const bob = keepDetailed ? [] : null;
+    const sifted = keepDetailed ? [] : null;
+
+    let totalSifted = 0;
+    let totalErrors = 0;
+    let eveInterceptedCount = 0;
+    let noiseFlipCount = 0;
+
+    const testBits = [];
+    const keyBits = [];
 
     for (let i = 0; i < length; i++) {
       const bit = rng() < 0.5 ? 0 : 1;
       const basis = rng() < 0.5 ? "+" : "x";
       const state = bb84Prepare(bit, basis);
-      alice.push({ id: i, bit, basis, state });
 
       let transmitted = state;
-      if (evePresent) {
+      let eveRecord = null;
+      const intercepted = eveRate > 0 && rng() < eveRate;
+      if (intercepted) {
+        eveInterceptedCount++;
         const eveBasis = rng() < 0.5 ? "+" : "x";
         const eveState = bb84Measure(state, eveBasis, rng);
-        eve.push({
-          basis: eveBasis,
-          measuredState: eveState,
-          disturbed: eveBasis !== basis
-        });
         transmitted = eveState;
-      } else {
-        eve.push(null);
+        if (keepDetailed) {
+          eveRecord = {
+            intercepted: true,
+            basis: eveBasis,
+            measuredState: eveState,
+            disturbed: eveBasis !== basis
+          };
+        }
+      } else if (keepDetailed && eveRate > 0) {
+        eveRecord = { intercepted: false };
       }
 
       const bobBasis = rng() < 0.5 ? "+" : "x";
       const bobState = bb84Measure(transmitted, bobBasis, rng);
-      bob.push({ basis: bobBasis, resultState: bobState, resultBit: bobState.bit });
+      const noiseFlipped = noiseRate > 0 && rng() < noiseRate;
+      if (noiseFlipped) noiseFlipCount++;
+      const finalBobBit = noiseFlipped ? 1 - bobState.bit : bobState.bit;
 
       const basisMatch = basis === bobBasis;
+      let siftedRecord = null;
+
       if (basisMatch) {
-        const isError = bit !== bobState.bit;
-        sifted.push({
+        totalSifted++;
+        const isError = bit !== finalBobBit;
+        if (isError) totalErrors++;
+
+        // Alternate sifted bits between public QBER test and kept secret key
+        const isTest = testFraction >= 1 ? true : testFraction <= 0 ? false : totalSifted % 2 === 1;
+        const entry = {
           index: i,
           kept: true,
           aliceBit: bit,
-          bobBit: bobState.bit,
+          bobBit: finalBobBit,
           isError,
-          role: "key" // updated below when splitting test vs. final key bits
-        });
+          noiseFlipped,
+          role: isTest ? "test" : "key"
+        };
+        if (isTest) testBits.push(entry);
+        else keyBits.push(entry);
+        siftedRecord = entry;
       } else {
-        sifted.push({ index: i, kept: false, isError: false, role: "discarded" });
+        siftedRecord = { index: i, kept: false, isError: false, role: "discarded" };
+      }
+
+      if (keepDetailed) {
+        alice.push({ id: i, bit, basis, state });
+        eve.push(eveRecord);
+        bob.push({ basis: bobBasis, resultState: bobState, resultBit: finalBobBit, noiseFlipped });
+        sifted.push(siftedRecord);
       }
     }
 
-    const keptEntries = sifted.filter((s) => s.kept);
-    const totalSifted = keptEntries.length;
-    const totalErrors = keptEntries.filter((s) => s.isError).length;
-
-    // Mark a deterministic subset (every 2nd sifted bit or proportional) as Public QBER Test bits
-    const testCount = totalSifted > 0 ? Math.max(1, Math.round(totalSifted * testFraction)) : 0;
-    let assignedTest = 0;
-    for (let i = 0; i < keptEntries.length; i++) {
-      if (assignedTest < testCount && (i % 2 === 0 || keptEntries.length - i <= testCount - assignedTest)) {
-        keptEntries[i].role = "test";
-        assignedTest++;
-      } else {
-        keptEntries[i].role = "key";
-      }
+    // Build running error-rate trace vs. k (for log-axis plot)
+    const testCount = testBits.length;
+    let runningErrors = 0;
+    const allRunning = [];
+    for (let j = 0; j < testCount; j++) {
+      if (testBits[j].isError) runningErrors++;
+      const k = j + 1;
+      allRunning.push({ k, errors: runningErrors, rate: runningErrors / k });
     }
+    const testErrors = runningErrors;
 
-    const testEntries = keptEntries.filter((s) => s.role === "test");
-    const finalKeyEntries = keptEntries.filter((s) => s.role === "key");
-    const testErrors = testEntries.filter((s) => s.isError).length;
+    // Downsample trace smoothly on log scale when testCount is large
+    let runningTrace = allRunning;
+    if (testCount > 90) {
+      const picked = new Set();
+      for (let k = 1; k <= 15; k++) picked.add(k);
+      const steps = 75;
+      const logMin = Math.log10(15);
+      const logMax = Math.log10(testCount);
+      for (let s = 0; s <= steps; s++) {
+        const k = Math.max(1, Math.min(testCount, Math.round(Math.pow(10, logMin + ((logMax - logMin) * s) / steps))));
+        picked.add(k);
+      }
+      picked.add(testCount);
+      runningTrace = Array.from(picked)
+        .sort((a, b) => a - b)
+        .map((k) => allRunning[k - 1]);
+    }
 
     const qberAll = totalSifted > 0 ? (totalErrors / totalSifted) * 100 : 0;
-    const qberTest = testEntries.length > 0 ? (testErrors / testEntries.length) * 100 : 0;
+    const qberTest = testCount > 0 ? (testErrors / testCount) * 100 : 0;
+    const expectedErrorRate = bb84ExpectedErrorRate(eveRate, noiseRate);
+    const expectedErrorBar = bb84StandardError(expectedErrorRate, testCount);
+    const observedErrorBar = bb84StandardError(qberTest / 100, testCount);
+    const aborted = testCount > 0 && qberTest / 100 > BB84_ABORT_THRESHOLD;
 
     return {
       length,
-      evePresent,
+      eveRate,
+      evePresent: eveRate > 0,
+      noiseRate,
+      eveInterceptedCount,
+      noiseFlipCount,
+      detailed: keepDetailed,
       alice,
       eve,
       bob,
       sifted,
+      testBits: keepDetailed ? testBits : testBits.slice(0, 64),
+      keyBits: keepDetailed ? keyBits : keyBits.slice(0, 64),
       totalSifted,
       totalErrors,
       qberAll,
-      testCount: testEntries.length,
+      testCount,
       testErrors,
       qberTest,
-      siftedKeyString: keptEntries.map((e) => e.bobBit).join(""),
-      finalSecretKeyString: finalKeyEntries.map((e) => e.bobBit).join(""),
-      missProbabilityAll: bb84TheoreticalMissProb(totalSifted),
-      missProbabilityTest: bb84TheoreticalMissProb(testEntries.length)
+      expectedErrorRate, // fraction 0..1
+      expectedErrorBar,  // fraction 0..1
+      observedErrorBar,  // fraction 0..1
+      abortThreshold: BB84_ABORT_THRESHOLD,
+      aborted,
+      runningTrace,
+      missProbabilityTest: noiseRate === 0 ? bb84TheoreticalMissProb(testCount, eveRate) : null,
+      missProbabilityAll: noiseRate === 0 ? bb84TheoreticalMissProb(totalSifted, eveRate) : null
+    };
+  }
+
+  /* ── 6. DIFFIE-HELLMAN KEY EXCHANGE (BigInt) ──────────────── */
+
+  const DH_PRIMES = [
+    { p: 23n, g: 5n, digits: 2, label: "p = 23, g = 5 (2 digits · toy)" },
+    { p: 101n, g: 2n, digits: 3, label: "p = 101, g = 2 (3 digits)" },
+    { p: 1009n, g: 11n, digits: 4, label: "p = 1,009, g = 11 (4 digits)" },
+    { p: 10007n, g: 5n, digits: 5, label: "p = 10,007, g = 5 (5 digits)" },
+    { p: 1000003n, g: 2n, digits: 7, label: "p = 1,000,003, g = 2 (7 digits)" },
+    { p: 1000000007n, g: 5n, digits: 10, label: "p = 1,000,000,007, g = 5 (10 digits)" }
+  ];
+
+  function toBigIntSafe(v, fallback) {
+    try {
+      if (typeof v === "bigint") return v;
+      const str = String(v).trim().replace(/[^0-9-]/g, "");
+      if (!str) return fallback;
+      return BigInt(str);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  /** Fast modular exponentiation (base^exp mod mod) using BigInt square-and-multiply. */
+  function modPowBigInt(base, exp, mod) {
+    const m = toBigIntSafe(mod, 1n);
+    if (m <= 1n) return 0n;
+    let b = ((toBigIntSafe(base, 0n) % m) + m) % m;
+    let e = toBigIntSafe(exp, 0n);
+    if (e < 0n) throw new RangeError("Negative exponent not supported");
+    let result = 1n;
+    while (e > 0n) {
+      if ((e & 1n) === 1n) {
+        result = (result * b) % m;
+      }
+      b = (b * b) % m;
+      e >>= 1n;
+    }
+    return result;
+  }
+
+  /**
+   * Computes a full Diffie-Hellman key exchange, with optional Eve-in-the-middle (MITM).
+   * In MITM mode, Eve sends E = g^e mod p to both Alice and Bob; both see "Connected"
+   * while actually establishing two different keys with Eve.
+   */
+  function dhExchange(params) {
+    const p = toBigIntSafe(params.p, 23n);
+    const g = toBigIntSafe(params.g, 5n);
+    const a = toBigIntSafe(params.a, 4n);
+    const b = toBigIntSafe(params.b, 6n);
+    const mitm = Boolean(params.mitm);
+    const e = toBigIntSafe(params.e !== undefined ? params.e : 5n, 5n);
+
+    const A = modPowBigInt(g, a, p);
+    const B = modPowBigInt(g, b, p);
+
+    if (!mitm) {
+      const aliceKey = modPowBigInt(B, a, p);
+      const bobKey = modPowBigInt(A, b, p);
+      return {
+        p, g, a, b, A, B,
+        mitm: false,
+        e: null,
+        E: null,
+        aliceReceived: B,
+        bobReceived: A,
+        aliceKey,
+        bobKey,
+        eveAliceKey: null,
+        eveBobKey: null,
+        keysMatch: aliceKey === bobKey,
+        aliceStatus: "Connected",
+        bobStatus: "Connected"
+      };
+    }
+
+    const E = modPowBigInt(g, e, p);
+    const aliceKey = modPowBigInt(E, a, p);
+    const bobKey = modPowBigInt(E, b, p);
+    const eveAliceKey = modPowBigInt(A, e, p);
+    const eveBobKey = modPowBigInt(B, e, p);
+
+    return {
+      p, g, a, b, A, B,
+      mitm: true,
+      e,
+      E,
+      aliceReceived: E,
+      bobReceived: E,
+      aliceKey,
+      bobKey,
+      eveAliceKey,
+      eveBobKey,
+      keysMatch: aliceKey === bobKey,
+      aliceStatus: "Connected",
+      bobStatus: "Connected"
+    };
+  }
+
+  /**
+   * Estimates brute-force discrete log time at ratePerSec (default 10^9 tries/s).
+   * Accepts either a concrete BigInt prime p or a digit count (e.g., 600 for 2048-bit DH).
+   */
+  function dhEstimateBruteForceTime(pOrDigits, ratePerSec) {
+    const rate = ratePerSec || 1e9;
+    const SECONDS_PER_YEAR = 31557600;
+    const UNIVERSE_AGE_YEARS = 1.38e10;
+
+    if (typeof pOrDigits === "object" && pOrDigits && pOrDigits.digits) {
+      const d = pOrDigits.digits;
+      // 10^d tries at 10^9/s => 10^(d - 9) seconds
+      const log10Sec = d - Math.log10(rate);
+      const log10Years = log10Sec - Math.log10(SECONDS_PER_YEAR);
+      const log10Univ = log10Years - Math.log10(UNIVERSE_AGE_YEARS);
+      const yrExp = Math.floor(log10Years);
+      const yrMant = Math.pow(10, log10Years - yrExp);
+      const univExp = Math.floor(log10Univ);
+      const univMant = Math.pow(10, log10Univ - univExp);
+      return {
+        label: `${d}-digit prime (~2048-bit)`,
+        secondsText: `~10^${Math.round(log10Sec)} s`,
+        humanText: `~${yrMant.toFixed(1)} × 10^${yrExp} years`,
+        universeMultiple: `~${univMant.toFixed(1)} × 10^${univExp} × age of universe`
+      };
+    }
+
+    const pNum = Number(pOrDigits);
+    const worstSec = pNum / rate;
+    const avgSec = worstSec / 2;
+
+    function fmtSeconds(s) {
+      if (s < 1e-6) return `${(s * 1e9).toFixed(1)} ns`;
+      if (s < 1e-3) return `${(s * 1e6).toFixed(1)} µs`;
+      if (s < 1) return `${(s * 1e3).toFixed(2)} ms`;
+      if (s < 60) return `${s.toFixed(2)} s`;
+      if (s < 3600) return `${(s / 60).toFixed(1)} min`;
+      if (s < 86400) return `${(s / 3600).toFixed(1)} hr`;
+      if (s < SECONDS_PER_YEAR) return `${(s / 86400).toFixed(1)} days`;
+      return `${(s / SECONDS_PER_YEAR).toExponential(2)} yr`;
+    }
+
+    return {
+      label: `p = ${String(pOrDigits)}`,
+      avgSeconds: avgSec,
+      worstSeconds: worstSec,
+      secondsText: fmtSeconds(worstSec),
+      humanText: `${fmtSeconds(avgSec)} avg · ${fmtSeconds(worstSec)} max`,
+      universeMultiple: null
     };
   }
 
@@ -505,16 +861,29 @@
     findDuplicateSubstitutions,
     applySubstitution,
     encodeWithSubstitution,
-    // Vigenere
+    // Vigenere & Kasiski
+    VIGENERE_DEFAULT_PASSAGE,
     sanitizeAlpha,
     vigenereStep,
     vigenereTransform,
+    findRepeatedGroups,
+    splitIntoColumns,
+    shiftColumnFrequencies,
+    decryptWithColumnShifts,
     // Quantum BB84
     BB84_BASES,
     BB84_STATES,
+    BB84_ABORT_THRESHOLD,
     bb84Prepare,
     bb84Measure,
+    bb84ExpectedErrorRate,
+    bb84StandardError,
     bb84TheoreticalMissProb,
-    bb84RunProtocol
+    bb84RunProtocol,
+    // Diffie-Hellman
+    DH_PRIMES,
+    modPowBigInt,
+    dhExchange,
+    dhEstimateBruteForceTime
   };
 });

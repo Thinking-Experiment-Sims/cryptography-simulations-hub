@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vigenère Cipher Studio | The Thinking Experiment</title>
-  <meta name="description" content="Interactive Vigenère polyalphabetic cipher simulator with step-by-step Tabula Recta highlighting and live ciphertext frequency analysis." />
+  <meta name="description" content="Interactive Vigenère polyalphabetic cipher studio with step-by-step Tabula Recta, frequency flattening analysis, and a Kasiski 'Crack it' cryptanalysis tab." />
   <link rel="icon" type="image/png" href="../../favicon.png" />
   <link rel="stylesheet" href="../../src/css/sim-core.css" />
   <link rel="stylesheet" href="sim.css" />
@@ -22,15 +22,27 @@
           </div>
           <h1>Vigenère Cipher Studio</h1>
           <p class="subtitle">
-            Watch how a repeating keyword switches alphabets at every letter using the 26×26 Tabula Recta—and observe how longer keywords flatten letter frequencies.
+            Encrypt and decrypt with the 26×26 Tabula Recta, watch longer keywords flatten letter frequencies, then switch to <strong>Crack it</strong> to break a Vigenère ciphertext by hand using repeated groups and column frequency shifts.
           </p>
         </div>
         <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
       </div>
     </header>
 
-    <main class="app-layout" aria-label="Vigenère Cipher Simulation">
-      <!-- Controls -->
+    <!-- Primary Workspace Switcher -->
+    <div class="workspace-bar" role="tablist" aria-label="Vigenère Studio Views">
+      <button id="wsTabEncrypt" type="button" class="tab-btn active" role="tab" aria-selected="true" data-ws="encrypt">
+        Encode / Decode &amp; Frequency
+      </button>
+      <button id="wsTabCrack" type="button" class="tab-btn" role="tab" aria-selected="false" data-ws="crack">
+        Crack it
+      </button>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- WORKSPACE 1: ENCODE / DECODE & FREQUENCY FLATTENING     -->
+    <!-- ======================================================= -->
+    <main id="wsEncrypt" class="app-layout" aria-label="Vigenère Encode and Decode">
       <section class="panel narrow" aria-labelledby="controlsHeading">
         <h2 id="controlsHeading">Controls</h2>
 
@@ -50,12 +62,12 @@
 
         <div class="vig-field">
           <label for="messageInput">Step 2: Message</label>
-          <textarea id="messageInput" rows="3" placeholder="Enter message to encrypt or decrypt...">HELLO WORLD</textarea>
+          <textarea id="messageInput" rows="5" placeholder="Enter message to encrypt or decrypt..."></textarea>
           <p id="stripNotice" class="hint">Letters A–Z only; spaces &amp; punctuation are omitted in the Tabula Recta.</p>
         </div>
 
         <div class="vig-field">
-          <span class="field-label">Step-by-Step Controls</span>
+          <span class="field-label">Tabula Recta Step Controls</span>
           <div class="button-row compact">
             <button id="btnPrev" type="button" class="ghost" disabled aria-label="Previous letter">← Prev</button>
             <button id="btnNext" type="button" class="primary">Next Letter →</button>
@@ -78,18 +90,28 @@
         <div class="preset-box">
           <h3>Frequency-Flattening Experiments</h3>
           <div class="button-row compact">
-            <button class="ghost" type="button" data-preset="caesar">1-Letter Key (Caesar)</button>
+            <button class="ghost" type="button" data-preset="caesar">1-Letter Key (D)</button>
             <button class="ghost" type="button" data-preset="short">3-Letter Key (KEY)</button>
-            <button class="ghost" type="button" data-preset="long">Long Key (CRYPTOGRAPHY)</button>
+            <button class="ghost" type="button" data-preset="long">12-Letter Key</button>
+            <button class="ghost" type="button" data-preset="shortMsg">Short Text (HELLO)</button>
           </div>
         </div>
       </section>
 
-      <!-- Visualization -->
       <section class="panel wide" aria-labelledby="visualHeading">
         <div class="panel-head">
-          <h2 id="visualHeading">Key Alignment &amp; Tabula Recta</h2>
+          <h2 id="visualHeading">Key Alignment, Frequency &amp; Tabula Recta</h2>
           <p id="tutorialStatus" class="status" aria-live="polite">Ready. Click "Next Letter" to step through or "Run All" to process the whole message.</p>
+        </div>
+
+        <!-- Live Frequency Flattening Comparison (200+ letter default passage) -->
+        <div class="freq-bridge">
+          <div class="bridge-head">
+            <span class="field-label">Ciphertext Letter Frequencies (<span id="freqLetterCount">0</span> letters)</span>
+            <span id="peakStat" class="peak-pill mono">Tallest peak: --</span>
+          </div>
+          <p id="freqShortWarn" class="status warn hidden" aria-live="polite">Too short: these peaks are mostly noise.</p>
+          <div id="vigFreqChart" class="mini-freq-chart" role="img" aria-label="Ciphertext letter frequency distribution"></div>
         </div>
 
         <!-- Key over Message Stack -->
@@ -106,15 +128,6 @@
         <div class="tabula-wrap" role="region" aria-label="26 by 26 Vigenère Tabula Recta">
           <div id="tabulaRecta" class="tabula-recta"></div>
         </div>
-
-        <!-- Live Frequency Flattening Comparison (Bridges Day 4 -> Day 5) -->
-        <div class="freq-bridge">
-          <div class="bridge-head">
-            <span class="field-label">Ciphertext Letter Frequencies (Day 4 Attack Check)</span>
-            <span id="peakStat" class="peak-pill mono">Max peak: --</span>
-          </div>
-          <div id="vigFreqChart" class="mini-freq-chart" role="img" aria-label="Ciphertext letter frequency distribution"></div>
-        </div>
       </section>
 
       <!-- Tabs: Guided Discovery & Theory -->
@@ -127,32 +140,139 @@
         <div id="discoveryTab" class="tab-panel active" role="tabpanel">
           <h2>Discovery Prompts</h2>
           <details open>
-            <summary>1) Same plaintext letter, different ciphertext letters</summary>
-            <p>Set Keyword to <code>KEY</code> and Message to <code>HELLO</code>, then click <strong>Next Letter</strong> twice past the two <code>L</code>s.</p>
-            <p><strong>Question:</strong> Why do the two <code>L</code>s in <code>HELLO</code> encrypt to two different ciphertext letters?</p>
+            <summary>1) Why sample size matters in frequency charts</summary>
+            <p>Click <strong>Short Text (HELLO)</strong>, then compare with the 200+ letter passage under <strong>1-Letter Key (D)</strong>.</p>
+            <p><strong>Question:</strong> Why are frequency spikes unreliable below 100 letters?</p>
           </details>
           <details>
             <summary>2) Compare 1-letter vs. 12-letter keywords</summary>
-            <p>Click <strong>1-Letter Key (Caesar)</strong>, then <strong>3-Letter Key</strong>, then <strong>Long Key (CRYPTOGRAPHY)</strong> and watch the Ciphertext Letter Frequencies chart at the bottom.</p>
-            <p><strong>Question:</strong> How does the height of the tallest frequency peak change as the keyword gets longer? Why does this frustrate Day 4's attack?</p>
+            <p>Click <strong>1-Letter Key (D)</strong>, then <strong>3-Letter Key (KEY)</strong>, then <strong>12-Letter Key</strong> and watch the Ciphertext Letter Frequencies chart.</p>
+            <p><strong>Question:</strong> How does the height of the tallest frequency peak change as the keyword gets longer?</p>
           </details>
           <details>
-            <summary>3) What if the keyword never repeats?</summary>
-            <p>Imagine using a completely random keyword that is as long as the message and never reused (a <em>One-Time Pad</em>).</p>
-            <p><strong>Question:</strong> Could any frequency pattern ever survive?</p>
+            <summary>3) Breaking the "Indecipherable Cipher"</summary>
+            <p>Switch to the <strong>Crack it</strong> tab and paste a Vigenère ciphertext.</p>
+            <p><strong>Question:</strong> Once you know the key length <em>k</em>, why does each column behave like a simple Caesar cipher?</p>
           </details>
         </div>
 
         <div id="theoryTab" class="tab-panel" role="tabpanel">
-          <h2>Polyalphabetic Substitution</h2>
-          <p>The Vigenère cipher applies a sequence of Caesar shifts chosen by a keyword. Using <code>A = 0 ... Z = 25</code>:</p>
+          <h2>Polyalphabetic Substitution &amp; Kasiski Examination</h2>
+          <p>The Vigenère cipher applies a repeating sequence of Caesar shifts chosen by a keyword. Using <code>A = 0 ... Z = 25</code>:</p>
           <p class="callout">
-            <strong>Encode:</strong> <span class="mono">Cᵢ = (Pᵢ + Kᵢ) mod 26</span> (intersect Key Row <code>Kᵢ</code> with Plaintext Column <code>Pᵢ</code>).<br />
-            <strong>Decode:</strong> <span class="mono">Pᵢ = (Cᵢ − Kᵢ + 26) mod 26</span> (find <code>Cᵢ</code> inside Key Row <code>Kᵢ</code>, then read up to the column header).
+            <strong>Encode:</strong> <span class="mono">Cᵢ = (Pᵢ + Kᵢ) mod 26</span> ·
+            <strong>Decode:</strong> <span class="mono">Pᵢ = (Cᵢ − Kᵢ + 26) mod 26</span>
           </p>
+          <p>Because the keyword repeats every <em>k</em> letters, identical plaintext phrases that happen to align with the same key position produce <strong>repeated ciphertext groups</strong> spaced by a multiple of <em>k</em>. Splitting the ciphertext into <em>k</em> columns turns one Vigenère cipher into <em>k</em> independent Caesar ciphers.</p>
         </div>
       </section>
     </main>
+
+    <!-- ======================================================= -->
+    <!-- WORKSPACE 2: CRACK IT (KASISKI + COLUMN SHIFTING)       -->
+    <!-- ======================================================= -->
+    <section id="wsCrack" class="app-layout hidden" aria-label="Crack Vigenère Cipher">
+      <!-- Step 1 & 2: Input + Repeats -->
+      <section class="panel narrow" aria-labelledby="crackInputHeading">
+        <h2 id="crackInputHeading">1. Ciphertext &amp; Repeated Groups</h2>
+        <p class="hint">Paste any Vigenère ciphertext. Everything except <code>A–Z</code> is stripped automatically.</p>
+
+        <div class="vig-field">
+          <label for="crackInput">Ciphertext</label>
+          <textarea id="crackInput" rows="6" placeholder="Paste ciphertext to crack..."></textarea>
+          <div class="crack-meta-row">
+            <span id="crackCleanCount" class="mono hint">0 A–Z letters</span>
+            <div class="button-row compact" style="margin-top:0;">
+              <button id="crackClearBtn" type="button" class="ghost">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="vig-field">
+          <span class="field-label">Minimum Repeat Length</span>
+          <div class="mode-group" role="group" aria-label="Minimum repeat length">
+            <button id="minLen4Btn" type="button" class="primary" aria-pressed="true">4 letters (default)</button>
+            <button id="minLen3Btn" type="button" class="ghost" aria-pressed="false">3 letters</button>
+          </div>
+        </div>
+
+        <div class="vig-field">
+          <div class="bridge-head">
+            <span class="field-label">2. Try a Key Length (1–12)</span>
+            <span id="dividesSummary" class="peak-pill mono">k = 3</span>
+          </div>
+          <p class="hint">Pick a key length to check which repeat distances it divides evenly.</p>
+          <div id="keyLengthPicker" class="key-len-grid" role="group" aria-label="Select candidate key length 1 to 12"></div>
+        </div>
+
+        <div class="vig-field">
+          <div class="bridge-head">
+            <span class="field-label">Repeated Groups Found</span>
+            <span id="repeatsCountBadge" class="hint mono">0 groups</span>
+          </div>
+          <p class="hint">Click a repeated group to highlight all its occurrences in the ciphertext.</p>
+          <div class="table-wrap repeats-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>Positions</th>
+                  <th>Distances</th>
+                </tr>
+              </thead>
+              <tbody id="repeatsTableBody">
+                <tr><td colspan="3">Paste ciphertext to search for repeated groups.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Highlighted Ciphertext + Column Frequency Shifters + Live Colored Plaintext -->
+      <section class="panel wide" aria-labelledby="crackWorkHeading">
+        <div class="panel-head">
+          <h2 id="crackWorkHeading">3. Inspect Repeats, Shift Each Column &amp; Read Plaintext</h2>
+          <p class="info-line">Each column chart overlays your shifted column letters (teal bars) on standard English frequencies (amber reference bars). Slide each column back (0–25) until the spikes line up with English.</p>
+        </div>
+
+        <!-- Highlighted Ciphertext Strip -->
+        <div class="crack-box">
+          <div class="bridge-head">
+            <span class="field-label">Stripped Ciphertext (A–Z) — Selected Repeat Highlighted</span>
+            <button id="clearHighlightBtn" type="button" class="ghost">Clear Highlight</button>
+          </div>
+          <div id="crackCipherHighlighted" class="cipher-highlight-view mono" aria-live="polite">
+            <span class="hint">Stripped ciphertext will appear here...</span>
+          </div>
+        </div>
+
+        <!-- Column Frequency Charts with 0-25 Shift Sliders -->
+        <div class="crack-box">
+          <div class="bridge-head">
+            <span class="field-label">Column Frequency Charts (Shifted vs. Standard English)</span>
+            <div class="legend-inline">
+              <span class="leg-swatch ref"></span> Standard English
+              <span class="leg-swatch col"></span> Shifted Column
+            </div>
+          </div>
+          <div id="columnsGrid" class="columns-grid"></div>
+        </div>
+
+        <!-- Live Plaintext Output Colored by Column -->
+        <div class="crack-box">
+          <div class="bridge-head">
+            <span class="field-label">Live Plaintext Output (Colored by Column)</span>
+            <div class="crack-out-actions">
+              <span id="crackKeywordBadge" class="peak-pill mono">Key: AAA</span>
+              <button id="crackCopyPlainBtn" type="button" class="ghost">Copy Plaintext</button>
+            </div>
+          </div>
+          <div id="crackPlainOutput" class="plain-colored-view mono" aria-live="polite">
+            <span class="hint">Adjust column sliders above to reveal plaintext live...</span>
+          </div>
+        </div>
+      </section>
+    </section>
 
     <footer class="site-footer">
       <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>

@@ -35,7 +35,7 @@
 
       <div class="hero-stats">
         <div class="stat-item">
-          <span class="stat-num">5</span>
+          <span class="stat-num">6</span>
           <span class="stat-label">Interactive Labs</span>
         </div>
         <div class="stat-item">
@@ -58,15 +58,15 @@
                  aria-label="Search cryptography simulations" />
           <button type="button" id="searchClear" class="search-clear" aria-label="Clear search">&times;</button>
         </div>
-        <span id="resultsBadge" class="results-badge">Showing 5 of 5 labs</span>
+        <span id="resultsBadge" class="results-badge">Showing 6 of 6 labs</span>
       </div>
 
       <div class="topic-chips" role="tablist" aria-label="Filter by course phase">
-        <button type="button" class="filter-chip active" data-filter="all">All Labs <span class="chip-count">5</span></button>
+        <button type="button" class="filter-chip active" data-filter="all">All Labs <span class="chip-count">6</span></button>
         <button type="button" class="filter-chip" data-filter="classical">Classical Ciphers <span class="chip-count">2</span></button>
         <button type="button" class="filter-chip" data-filter="attack">Codebreaking (Day 4 Pivot) <span class="chip-count">1</span></button>
         <button type="button" class="filter-chip" data-filter="polyalphabetic">Polyalphabetic <span class="chip-count">1</span></button>
-        <button type="button" class="filter-chip" data-filter="quantum">Quantum Era <span class="chip-count">1</span></button>
+        <button type="button" class="filter-chip" data-filter="modern">Public Key &amp; Quantum <span class="chip-count">2</span></button>
       </div>
     </nav>
 
@@ -78,7 +78,8 @@
         <span class="arc-pill">Day 3 · Caesar</span>
         <span class="arc-pill pivot">Day 4 · Attack!</span>
         <span class="arc-pill">Day 5 · Vigenère</span>
-        <span class="arc-pill">Day 9/12 · BB84</span>
+        <span class="arc-pill">Day 9 · Diffie–Hellman</span>
+        <span class="arc-pill">Day 12 · BB84</span>
       </div>
     </div>
 
@@ -261,11 +262,48 @@
         </div>
       </article>
 
-      <!-- 5. Quantum Key Distribution (BB84) -->
-      <article class="sim-card" data-category="quantum"
-               data-search="day 9 day 12 quantum cryptography bb84 qkd alice bob eve polaroid photon superposition qber">
+      <!-- 5. Diffie-Hellman Key Exchange -->
+      <article class="sim-card" data-category="modern"
+               data-search="day 9 diffie hellman public key modular exponentiation discrete log bigint worker eve mitm">
         <div class="sim-thumb" aria-hidden="true">
-          <span class="day-badge">Days 9 &amp; 12 · Phase 4</span>
+          <span class="day-badge">Day 9 · Phase 4</span>
+          <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
+            <line x1="76" y1="74" x2="284" y2="74" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" />
+            <circle cx="58" cy="74" r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5" />
+            <text x="58" y="79" text-anchor="middle" fill="var(--accent-strong)" font-family="var(--font)" font-weight="700" font-size="13">A</text>
+            <text x="58" y="112" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">gᵃ mod p</text>
+            <rect x="148" y="52" width="64" height="44" rx="8" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="2" />
+            <text x="180" y="72" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-weight="700" font-size="12">p, g, A, B</text>
+            <text x="180" y="88" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="10" font-weight="600">Eve sees</text>
+            <circle cx="302" cy="74" r="22" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="2.5" />
+            <text x="302" y="79" text-anchor="middle" fill="var(--ok)" font-family="var(--font)" font-weight="700" font-size="13">B</text>
+            <text x="302" y="112" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">gᵇ mod p</text>
+            <text x="180" y="148" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">PUBLIC KEY EXCHANGE · DISCRETE LOG &amp; MITM</text>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <span class="sim-phase">Phase 4 · Public-Key Cryptography</span>
+          <h2 class="sim-title"><a href="sims/diffie-hellman/">Diffie–Hellman Key Exchange</a></h2>
+          <p class="sim-desc">
+            Exchange a shared secret across a public wire with Alice, Bob, and Eve. Test primes up to 10 digits with BigInt math, race Eve's Web Worker brute-force attack, compare a 600-digit prime, and toggle Eve-in-the-middle.
+          </p>
+          <div class="sim-tags">
+            <span class="sim-tag">Public Key</span>
+            <span class="sim-tag">Web Worker Attack</span>
+            <span class="sim-tag">MITM Toggle</span>
+          </div>
+          <div class="sim-actions">
+            <a href="sims/diffie-hellman/" class="btn-link primary-grow">Launch Lab →</a>
+            <a href="intros/diffie-hellman.html" class="btn-link ghost">Intro</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Quantum Key Distribution (BB84) -->
+      <article class="sim-card" data-category="modern"
+               data-search="day 12 quantum cryptography bb84 qkd alice bob eve polaroid photon superposition qber noise">
+        <div class="sim-thumb" aria-hidden="true">
+          <span class="day-badge">Day 12 · Phase 4</span>
           <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
             <!-- Alice -> Eve -> Bob optical track -->
             <line x1="76" y1="78" x2="284" y2="78" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" />
