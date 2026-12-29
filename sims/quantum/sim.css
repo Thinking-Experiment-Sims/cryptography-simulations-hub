@@ -1,0 +1,270 @@
+/* ============================================================
+   sims/quantum/sim.css — BB84 Quantum Key Distribution Lab
+   Uses tokens from ../../src/css/sim-core.css (zero @apply)
+   ============================================================ */
+
+.field-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+.legend-card {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.legend-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 0.45rem;
+  color: var(--ink);
+}
+
+.legend-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.legend-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 0.35rem;
+  flex-shrink: 0;
+}
+.dot.teal  { background: var(--accent); }
+.dot.amber { background: var(--warm); }
+.dot.ok    { background: var(--ok); }
+
+.test-tag-inline {
+  color: var(--warm-strong);
+}
+
+.key-tag-inline {
+  color: var(--ok);
+}
+
+/* Optical Track */
+.sim-track {
+  margin-top: 0.55rem;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--canvas-bg);
+}
+
+.track-table {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+}
+
+.track-row {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.track-row:last-child {
+  border-bottom: none;
+}
+
+.track-row.eve-row {
+  background: var(--warm-soft);
+}
+
+.track-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 120px;
+  flex-shrink: 0;
+  padding: 0.55rem 0.65rem;
+  background: var(--card);
+  border-right: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.track-label strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.track-label span {
+  font-size: 0.72rem;
+  color: var(--subtle);
+}
+
+.track-cell {
+  width: 66px;
+  flex-shrink: 0;
+  padding: 0.45rem 0.25rem;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  text-align: center;
+}
+
+.basis-chip {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.basis-chip.diag {
+  border-color: var(--warm);
+  background: var(--warm-soft);
+  color: var(--warm-strong);
+}
+
+.photon-badge {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bit-sub {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.disturbed-pill {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.sift-match {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.14rem 0.38rem;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  border: 1px solid var(--ok-border);
+}
+
+.sift-miss {
+  font-size: 0.72rem;
+  color: var(--subtle);
+  opacity: 0.6;
+}
+
+.key-bit-box {
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.key-bit-box.is-test {
+  border-color: var(--warm);
+  background: var(--warm-soft);
+  color: var(--warm-strong);
+}
+
+.key-bit-box.is-error {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.role-mini {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--subtle);
+}
+
+/* Key Summary Cards */
+.key-cards {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.key-card {
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.key-bits {
+  margin-top: 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  word-break: break-all;
+  color: var(--ink);
+  min-height: 1.5rem;
+}
+
+.key-bits .err-bit {
+  color: var(--danger);
+  text-decoration: underline;
+}
+
+/* Physical lab list */
+.lab-steps {
+  margin-top: 0.6rem;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.lab-steps ul {
+  margin-top: 0.3rem;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 760px) {
+  .key-cards {
+    grid-template-columns: 1fr;
+  }
+}

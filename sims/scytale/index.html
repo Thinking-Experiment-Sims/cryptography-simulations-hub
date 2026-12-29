@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spartan Scytale | The Thinking Experiment</title>
+  <meta name="description" content="Interactive 3D and 2D Spartan Scytale transposition cipher simulation with guided discovery and interception challenges." />
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="stylesheet" href="../../src/css/sim-core.css" />
+  <link rel="stylesheet" href="sim.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../../index.html" title="Back to Cryptography Hub">← Crypto Hub</a>
+            <span class="lab-badge">Day 2 · Transposition Cipher</span>
+          </div>
+          <h1>Spartan Scytale</h1>
+          <p class="subtitle">
+            Wrap a strip of parchment around a multi-sided rod, write along its length, and unwind it to see how geometry scrambles letter order without changing any letter.
+          </p>
+        </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
+
+    <main class="app-layout" aria-label="Spartan Scytale Simulation">
+      <!-- Controls -->
+      <section class="panel narrow" aria-labelledby="controlsHeading">
+        <h2 id="controlsHeading">Controls</h2>
+        <p class="hint">Key = number of faces (circumference) on the rod.</p>
+
+        <div class="scytale-field">
+          <label for="messageInput">Message (max 100 characters)</label>
+          <textarea id="messageInput" rows="3" maxlength="100" placeholder="Enter your message or intercepted strip..."></textarea>
+          <div id="charCounter" class="char-counter"><span id="charCount">0</span>/100</div>
+        </div>
+
+        <label class="range-label" for="diameterSlider">
+          Rod faces (diameter key): <span id="diameterValue">4</span>
+          <input id="diameterSlider" type="range" min="2" max="12" value="4" />
+        </label>
+
+        <div class="scytale-field">
+          <span class="field-label">Operation</span>
+          <div class="mode-group" role="group" aria-label="Cipher operation">
+            <button id="modeEncode" type="button" class="primary" aria-pressed="true">Encode (Wrap &amp; Unwind)</button>
+            <button id="modeDecode" type="button" class="ghost" aria-pressed="false">Decode (Re-wrap Strip)</button>
+          </div>
+        </div>
+
+        <p id="statusText" class="status" aria-live="polite">Ready. Drag the 3D rod or hover any grid cell to trace its strip position.</p>
+
+        <div class="preset-box">
+          <h3>Quick Scenarios</h3>
+          <div class="button-row compact">
+            <button class="ghost" type="button" data-preset="classroom">ATTACK_AT_DAWN (4)</button>
+            <button class="ghost" type="button" data-preset="sparta">SCYTALE_CIPHER (6)</button>
+            <button class="ghost" type="button" data-preset="intercept">Decode Sample (4)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visualization -->
+      <section class="panel wide" aria-labelledby="visualHeading">
+        <div class="panel-head">
+          <div class="head-flex">
+            <div>
+              <h2 id="visualHeading">3D Rod &amp; Unwrapped Strip</h2>
+              <p class="info-line">Drag vertically on the rod (or use rotate buttons) to inspect every face.</p>
+            </div>
+            <div class="button-row compact" style="margin-top:0;">
+              <button id="rotateUpBtn" type="button" class="ghost" aria-label="Rotate rod up">↑ Face</button>
+              <button id="rotateDownBtn" type="button" class="ghost" aria-label="Rotate rod down">↓ Face</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-3d" id="scene3d" role="img" aria-label="Interactive 3D Scytale cylinder showing wrapped message letters">
+          <div class="scytale-wrapper" id="scytaleWrapper">
+            <div id="cylinder" class="cylinder"></div>
+            <div class="cylinder-end left" aria-hidden="true"></div>
+            <div class="cylinder-end right" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="strip-section">
+          <div class="strip-header">
+            <span class="field-label" id="stripLabel">Unwrapped Strip (Ciphertext — read top-to-bottom per turn)</span>
+            <button id="copyStripBtn" type="button" class="ghost">Copy Strip</button>
+          </div>
+          <div class="strip-track" id="stripContent" aria-live="polite"></div>
+        </div>
+
+        <div class="decoded-section">
+          <span class="field-label" id="outputBoxLabel">Resulting Plaintext (Read along rod faces)</span>
+          <div id="decodedMessage" class="decoded-message mono" aria-live="polite"></div>
+        </div>
+
+        <div class="grid-section">
+          <span class="field-label">Flattened 2D Rod Grid (hover any letter to trace it on the strip)</span>
+          <div id="gridContent" class="grid-content"></div>
+        </div>
+
+        <dl class="metrics-grid" aria-label="Scytale geometry metrics">
+          <div><dt>Rod Faces (Rows)</dt><dd id="metricFaces">4</dd></div>
+          <div><dt>Turns (Columns)</dt><dd id="metricCols">4</dd></div>
+          <div><dt>Characters</dt><dd id="metricLen">14</dd></div>
+        </dl>
+      </section>
+
+      <!-- Tabs: Guided Discovery, Challenge Mode, Theory -->
+      <section class="panel full">
+        <div class="tab-nav" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="discovery">Guided Discovery</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="challenge">Challenge Mode (5 Intercepts)</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">How It Works</button>
+        </div>
+
+        <div id="discoveryTab" class="tab-panel active" role="tabpanel">
+          <h2>Discovery Prompts</h2>
+          <details open>
+            <summary>1) Spot the pattern between rod and strip</summary>
+            <p>Load <strong>ATTACK_AT_DAWN (4)</strong> and hover over the first row of the 2D Rod Grid.</p>
+            <p><strong>Question:</strong> How many positions apart are consecutive letters from Face 1 once the strip is unwound?</p>
+          </details>
+          <details>
+            <summary>2) Wrong rod diameter</summary>
+            <p>Copy the unwrapped strip, switch to <strong>Decode</strong>, paste it in, and slide the rod faces to <code>3</code> or <code>5</code> instead of <code>4</code>.</p>
+            <p><strong>Question:</strong> Why can't you read the message when the rod has the wrong number of faces—even though every letter is still present?</p>
+          </details>
+          <details>
+            <summary>3) Breaking a Scytale without the key</summary>
+            <p>Suppose you intercept a 20-character Spartan strip and don't know the rod diameter.</p>
+            <p><strong>Question:</strong> How many rod sizes would you need to test before you're guaranteed to crack it? Why is that a weakness?</p>
+          </details>
+        </div>
+
+        <div id="challengeTab" class="tab-panel" role="tabpanel">
+          <div class="challenge-head">
+            <h2>Intercepted Spartan Strips</h2>
+            <div class="challenge-badges">
+              <span class="badge-pill">Challenge <strong id="challengeNumber">1</strong> / <strong id="challengeTotal">5</strong></span>
+              <span class="badge-pill warm">Score: <strong id="challengeScore">0</strong></span>
+            </div>
+          </div>
+          <p>An enemy courier's strip was intercepted. Copy it into the simulator in <strong>Decode</strong> mode with the hinted rod faces to reveal the message.</p>
+
+          <div class="challenge-cipher-box">
+            <div id="challengeCipher" class="challenge-code mono">LOADING...</div>
+            <button id="loadChallengeBtn" type="button" class="ghost">Load into Simulator</button>
+          </div>
+          <p class="hint">Intelligence hint: we believe the rod had <strong id="challengeHintFaces">?</strong> faces. (Spaces or underscores both accepted.)</p>
+
+          <div class="challenge-form">
+            <label for="challengeInput" class="sr-only">Decoded message answer</label>
+            <input type="text" id="challengeInput" placeholder="Type the decoded message..." />
+            <button id="submitChallengeBtn" type="button" class="primary">Check Answer</button>
+            <button id="nextChallengeBtn" type="button" class="amber hidden">Next Challenge →</button>
+          </div>
+
+          <p id="challengeFeedback" class="status hidden" aria-live="polite"></p>
+
+          <div id="gameComplete" class="callout hidden">
+            <h3>All 5 Interceptions Cracked!</h3>
+            <p>Final score: <strong id="finalScore">5</strong>/<strong id="finalTotal">5</strong>. You've mastered geometric transposition.</p>
+            <div class="button-row compact">
+              <button id="downloadCertBtn" type="button" class="amber">Download Certificate</button>
+              <button id="resetGameBtn" type="button" class="ghost">Play Again</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="theoryTab" class="tab-panel" role="tabpanel">
+          <h2>How the Spartan Scytale Works</h2>
+          <p>A scytale is a <strong>transposition cipher</strong>: it never changes which letters appear, only their order.</p>
+          <p class="callout">
+            With <strong>n</strong> rod faces and a message of length <strong>L</strong>, the grid has <code>cols = ⌈L / n⌉</code> columns.
+            Encoding writes <strong>row by row</strong> along the rod and reads <strong>column by column</strong> down the unwound strip.
+            Decoding reverses that exact geometry.
+          </p>
+          <p>Because letter identities are untouched, the ciphertext has the exact same letter counts as the original English message—an important clue when we move to <strong>Day 4: Frequency Analysis</strong>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+
+  <script src="../../src/js/theme.js"></script>
+  <script src="../../src/js/crypto.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Key Distribution (BB84) Lab | The Thinking Experiment</title>
+  <meta name="description" content="Interactive BB84 Quantum Key Distribution lab using photon polarization, Eve eavesdropper simulation, QBER analysis, and physical Polaroid lab instructions." />
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="stylesheet" href="../../src/css/sim-core.css" />
+  <link rel="stylesheet" href="sim.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../../index.html" title="Back to Cryptography Hub">← Crypto Hub</a>
+            <span class="lab-badge">Days 9 &amp; 12 · Quantum Cryptography</span>
+          </div>
+          <h1>Quantum Key Distribution (BB84)</h1>
+          <p class="subtitle">
+            Use polarized photons and random measurement bases to build a shared secret key—and see how the laws of quantum mechanics expose an eavesdropper.
+          </p>
+        </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
+
+    <main class="app-layout" aria-label="BB84 Quantum Key Distribution Simulation">
+      <!-- Controls Panel -->
+      <section class="panel narrow" aria-labelledby="controlsHeading">
+        <h2 id="controlsHeading">Experiment Controls</h2>
+        <p class="hint">Bases: Rectilinear (<code>+</code> → 0° / 90°) and Diagonal (<code>✕</code> → +45° / −45°).</p>
+
+        <label class="range-label" for="lengthSlider">
+          Photons sent (N): <span id="lengthVal">20</span>
+          <input id="lengthSlider" type="range" min="8" max="60" step="2" value="20" />
+        </label>
+
+        <div class="toggle-group">
+          <label class="toggle-line">
+            <input id="eveToggle" type="checkbox" />
+            <span><strong>Eavesdropper (Eve) Active</strong> — intercept &amp; resend every photon</span>
+          </label>
+        </div>
+
+        <div class="button-row">
+          <button id="runBtn" type="button" class="primary">Run Experiment</button>
+          <button id="recordBtn" type="button" class="amber">Record Trial</button>
+        </div>
+
+        <div class="button-row compact">
+          <button id="batchBtn" type="button" class="ghost">Run 100-Trial QBER Check</button>
+          <button id="resetBtn" type="button" class="ghost">Reset</button>
+        </div>
+
+        <p id="securityStatus" class="status" aria-live="polite">
+          Configure photon count and Eve status, then click <strong>Run Experiment</strong>.
+        </p>
+
+        <!-- Characters Legend -->
+        <div class="legend-card">
+          <h3>Optical Channel Legend</h3>
+          <ul class="legend-list">
+            <li><span class="dot teal"></span> <strong>Alice (Sender):</strong> Picks random bit (0/1) &amp; basis (<code>+</code> or <code>✕</code>).</li>
+            <li><span class="dot amber"></span> <strong>Eve (Spy):</strong> Intercepts with a random basis, collapsing mismatched states.</li>
+            <li><span class="dot ok"></span> <strong>Bob (Receiver):</strong> Measures with a random basis; keeps matching-basis bits.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Optical Track & Analysis -->
+      <section class="panel wide" aria-labelledby="trackHeading">
+        <div class="panel-head">
+          <h2 id="trackHeading">Photon Transmission &amp; Sifting Track</h2>
+          <p class="info-line">Scroll horizontally on long runs. Highlighted <strong class="test-tag-inline">TEST</strong> bits are sacrificed publicly to check QBER; remaining <strong class="key-tag-inline">KEY</strong> bits stay secret.</p>
+        </div>
+
+        <div class="sim-track" id="simContainer" role="region" aria-label="BB84 photon transmission table">
+          <p class="hint" style="padding: 1.5rem; text-align: center;">Click <strong>Run Experiment</strong> to emit photons from Alice to Bob.</p>
+        </div>
+
+        <!-- Live Readouts -->
+        <dl class="metrics-grid" aria-label="BB84 protocol metrics">
+          <div>
+            <dt>Sifted Bits (Bases Matched)</dt>
+            <dd id="metricSifted">--</dd>
+          </div>
+          <div>
+            <dt>Public Test QBER</dt>
+            <dd id="metricQber">--</dd>
+          </div>
+          <div>
+            <dt>P(Miss Eve on Test Bits)</dt>
+            <dd id="metricMissProb">--</dd>
+          </div>
+        </dl>
+
+        <!-- Key Output Cards -->
+        <div class="key-cards">
+          <div class="key-card">
+            <span class="field-label">Public QBER Test Bits (Sacrificed)</span>
+            <div id="testBitsDisplay" class="key-bits mono">--</div>
+            <p class="hint">Alice &amp; Bob announce these bits openly to check for Eve, then discard them.</p>
+          </div>
+          <div class="key-card">
+            <span class="field-label">Final Shared Secret Key (Kept)</span>
+            <div id="secretKeyDisplay" class="key-bits mono">--</div>
+            <p class="hint">Never announced publicly. Safe to use only if QBER = 0% (no eavesdropper).</p>
+          </div>
+        </div>
+
+        <div id="batchSummary" class="callout hidden" aria-live="polite"></div>
+      </section>
+
+      <!-- Tabs: Guided Discovery, Physical Polaroid Lab, Theory -->
+      <section class="panel full">
+        <div class="tab-nav" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="discovery">Guided Discovery</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="physlab">Physical Polaroid Lab</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">Quantum Theory</button>
+        </div>
+
+        <div id="discoveryTab" class="tab-panel active" role="tabpanel">
+          <h2>Discovery Prompts</h2>
+          <details open>
+            <summary>1) Baseline without Eve</summary>
+            <p>Leave <strong>Eve OFF</strong>, set <code>N = 20</code>, and run 3 trials (recording each trial in the table below).</p>
+            <p><strong>Question:</strong> Roughly what fraction of Alice's photons survive sifting—and what is the QBER every single time?</p>
+          </details>
+          <details>
+            <summary>2) Turning Eve ON — and catching her</summary>
+            <p>Turn <strong>Eve ON</strong> and click <strong>Run 100-Trial QBER Check</strong>.</p>
+            <p><strong>Question:</strong> Why does the average error rate on sifted bits settle near <strong>25%</strong> instead of 50%?</p>
+          </details>
+          <details>
+            <summary>3) Can Eve get lucky on a short key?</summary>
+            <p>Keep <strong>Eve ON</strong>, lower <code>N</code> to <code>8</code> photons, and click <strong>Run Experiment</strong> several times.</p>
+            <p><strong>Question:</strong> Did Eve ever escape detection with 0% QBER? Using <code>(3/4)ᵏ</code>, how many public test bits <code>k</code> do Alice and Bob need so Eve's chance of escaping is below 1%?</p>
+          </details>
+        </div>
+
+        <div id="physlabTab" class="tab-panel" role="tabpanel">
+          <h2>Physical Classroom Lab (Polaroid Films)</h2>
+          <p class="hint">If you have physical Polaroid films and a flashlight, enact Alice, Bob, and Eve at your desk:</p>
+          <ol class="lab-steps">
+            <li><strong>Setup &amp; Roles:</strong> Assign Alice (sender) and Bob (receiver). Use a flashlight and two Polaroid films marked <code>+</code> (rectilinear) and <code>✕</code> (diagonal).</li>
+            <li><strong>Alice Prepares:</strong> Pick a random Bit (0 or 1) and Basis (<code>+</code> or <code>✕</code>):
+              <ul>
+                <li><code>+</code> basis: Horizontal (0°) = Bit 0 · Vertical (90°) = Bit 1</li>
+                <li><code>✕</code> basis: Diagonal (↗ +45°) = Bit 0 · Anti-diagonal (↘ −45°) = Bit 1</li>
+              </ul>
+            </li>
+            <li><strong>Bob Measures:</strong> Independently pick a basis (<code>+</code> or <code>✕</code>) and view Alice's light through both films:
+              <ul>
+                <li><strong>Bright light:</strong> Polarizations match (same bit).</li>
+                <li><strong>Darkness:</strong> Same basis, orthogonal angle (opposite bit).</li>
+                <li><strong>Dim / 50% light:</strong> Mismatched bases—at the single-photon level, this collapses randomly (50/50)!</li>
+              </ul>
+            </li>
+            <li><strong>Insert Eve:</strong> Eve places a third Polaroid film between Alice and Bob. When Eve chooses the wrong basis, she re-polarizes the light into her basis, introducing errors Bob can detect!</li>
+          </ol>
+          <p class="callout amber">
+            <strong>Physics Note:</strong> A real BB84 receiver uses a <em>polarizing beam splitter (PBS)</em> + two single-photon detectors so both Bit 0 and Bit 1 trigger a click. A single Polaroid film absorbs the orthogonal state (darkness), which serves as a macroscopic classroom analogy.
+          </p>
+        </div>
+
+        <div id="theoryTab" class="tab-panel" role="tabpanel">
+          <h2>Why BB84 Catches Eavesdroppers</h2>
+          <p>By the <strong>No-Cloning Theorem</strong>, Eve cannot copy an unknown quantum polarization without measuring it.</p>
+          <p class="callout">
+            When Alice and Bob happen to choose the same basis: Eve picked the <strong>wrong basis</strong> 50% of the time, collapsing the photon into the perpendicular basis; Bob then gets the wrong bit 50% of those times → <strong>0.5 × 0.5 = 25% expected QBER</strong>.<br />
+            Over <code>k</code> publicly tested bits, Eve's probability of leaving zero errors is <span class="mono">(3/4)ᵏ</span>—less than <strong>0.3%</strong> once <code>k ≥ 20</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Recorded Trials Table -->
+      <section class="panel full">
+        <div class="panel-head">
+          <h2>Recorded Experimental Trials</h2>
+          <p class="info-line">Record trials with Eve OFF and Eve ON across different photon counts to compare QBER and detection reliability.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Photons (N)</th>
+                <th>Eve</th>
+                <th>Sifted Bits</th>
+                <th>Test Bits (k)</th>
+                <th>Test Errors</th>
+                <th>Test QBER</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="trialTableBody">
+              <tr><td colspan="8">No trials recorded yet. Run an experiment and click "Record Trial".</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="button-row compact">
+          <button id="clearTableBtn" type="button" class="ghost">Clear Table</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+
+  <script src="../../src/js/theme.js"></script>
+  <script src="../../src/js/crypto.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

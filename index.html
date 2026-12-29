@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Introduction to Cryptography | Interactive Simulations Hub</title>
+  <meta name="description" content="Interactive simulations for Introduction to Cryptography — from the Spartan Scytale and Caesar Wheel to Frequency Analysis, Vigenère, and BB84 Quantum Key Distribution." />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="src/css/sim-core.css" />
+  <link rel="stylesheet" href="src/css/hub.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <!-- ===== HERO HEADER ===== -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="https://thinking-experiment-sims.github.io/intro-crypto-course/" target="_blank" rel="noopener">
+              Introduction to Cryptography Course →
+            </a>
+            <span class="lab-badge">The Thinking Experiment</span>
+          </div>
+          <h1>Cryptography Simulations Hub</h1>
+          <p class="subtitle">
+            Hands-on, inquiry-driven labs for exploring how secrets are hidden, broken, strengthened, and secured by the laws of physics—from ancient Sparta to quantum mechanics.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">5</span>
+          <span class="stat-label">Interactive Labs</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4</span>
+          <span class="stat-label">Course Phases (Days 2–12)</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">In-Browser &amp; Zero-Install</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== FILTER & SEARCH BAR ===== -->
+    <nav class="control-bar" aria-label="Simulation Filters and Search">
+      <div class="control-bar-top">
+        <div class="search-wrap">
+          <input type="search" id="simSearch" class="search-input"
+                 placeholder="Search by cipher, concept, or day (e.g., transposition, frequency, BB84, Day 4)..."
+                 aria-label="Search cryptography simulations" />
+          <button type="button" id="searchClear" class="search-clear" aria-label="Clear search">&times;</button>
+        </div>
+        <span id="resultsBadge" class="results-badge">Showing 5 of 5 labs</span>
+      </div>
+
+      <div class="topic-chips" role="tablist" aria-label="Filter by course phase">
+        <button type="button" class="filter-chip active" data-filter="all">All Labs <span class="chip-count">5</span></button>
+        <button type="button" class="filter-chip" data-filter="classical">Classical Ciphers <span class="chip-count">2</span></button>
+        <button type="button" class="filter-chip" data-filter="attack">Codebreaking (Day 4 Pivot) <span class="chip-count">1</span></button>
+        <button type="button" class="filter-chip" data-filter="polyalphabetic">Polyalphabetic <span class="chip-count">1</span></button>
+        <button type="button" class="filter-chip" data-filter="quantum">Quantum Era <span class="chip-count">1</span></button>
+      </div>
+    </nav>
+
+    <!-- ===== PEDAGOGICAL ARC CALLOUT ===== -->
+    <div class="arc-banner" role="note">
+      <p><strong>Course Arc:</strong> Build simple ciphers as <em>users</em> (Days 2–3), pivot to <em>attackers</em> on Day 4, then discover how polyalphabetic and quantum methods defeat eavesdroppers.</p>
+      <div class="arc-steps" aria-hidden="true">
+        <span class="arc-pill">Day 2 · Scytale</span>
+        <span class="arc-pill">Day 3 · Caesar</span>
+        <span class="arc-pill pivot">Day 4 · Attack!</span>
+        <span class="arc-pill">Day 5 · Vigenère</span>
+        <span class="arc-pill">Day 9/12 · BB84</span>
+      </div>
+    </div>
+
+    <!-- ===== EMPTY SEARCH STATE ===== -->
+    <div id="noResults" class="no-results" role="status">
+      <h2>No simulations match that search</h2>
+      <p class="hint">Try searching for "Scytale", "Caesar", "frequency", "Vigenère", or "quantum".</p>
+      <div class="button-row" style="justify-content: center;">
+        <button type="button" id="btnResetFilters" class="primary">Reset Filters</button>
+      </div>
+    </div>
+
+    <!-- ===== SIMULATION CARDS ===== -->
+    <main id="simGrid" class="sim-grid" aria-label="Cryptography simulations catalog">
+
+      <!-- 1. Spartan Scytale -->
+      <article class="sim-card" data-category="classical"
+               data-search="day 2 spartan scytale transposition rod strip 3d rearrange parchment">
+        <div class="sim-thumb" aria-hidden="true">
+          <span class="day-badge">Day 2 · Phase 1</span>
+          <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="168" fill="none" />
+            <!-- Cylinder rod illustration -->
+            <rect x="44" y="48" width="272" height="72" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+            <ellipse cx="44" cy="84" rx="12" ry="36" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="2" />
+            <ellipse cx="316" cy="84" rx="12" ry="36" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="2" />
+            <!-- Wrapped parchment bands -->
+            <path d="M88 48 L108 120 M142 48 L162 120 M196 48 L216 120 M250 48 L270 120" stroke="var(--warm)" stroke-width="2.5" stroke-dasharray="5 3" />
+            <text x="180" y="89" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="18" letter-spacing="6">S P A R T A</text>
+            <text x="180" y="148" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">TRANSPOSITION · REARRANGING LETTERS</text>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <span class="sim-phase">Phase 1 · Rearranging Information</span>
+          <h2 class="sim-title"><a href="sims/scytale/">Spartan Scytale</a></h2>
+          <p class="sim-desc">
+            Wrap a parchment strip around a multi-sided rod to see how geometry scrambles letter order without changing any letter's identity. Includes 3D rotation, 2D grid view, and 5 interception challenges.
+          </p>
+          <div class="sim-tags">
+            <span class="sim-tag">Transposition</span>
+            <span class="sim-tag">3D Rod + 2D Grid</span>
+            <span class="sim-tag">5 Challenges</span>
+          </div>
+          <div class="sim-actions">
+            <a href="sims/scytale/" class="btn-link primary-grow">Launch Lab →</a>
+            <a href="intros/scytale.html" class="btn-link ghost">Intro</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Caesar Wheel -->
+      <article class="sim-card" data-category="classical"
+               data-search="day 3 caesar wheel shift substitution alphabet rot3 modular arithmetic julius">
+        <div class="sim-thumb" aria-hidden="true">
+          <span class="day-badge">Day 3 · Phase 1</span>
+          <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="180" cy="82" r="58" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5" />
+            <circle cx="180" cy="82" r="37" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="2.5" />
+            <circle cx="180" cy="82" r="10" fill="var(--card)" stroke="var(--border-strong)" stroke-width="2" />
+            <text x="180" y="38" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="13">A</text>
+            <text x="223" y="86" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="13">G</text>
+            <text x="180" y="133" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="13">N</text>
+            <text x="137" y="86" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="13">T</text>
+            <text x="180" y="59" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-weight="700" font-size="12">D</text>
+            <text x="204" y="86" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-weight="700" font-size="12">J</text>
+            <text x="180" y="112" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-weight="700" font-size="12">Q</text>
+            <text x="156" y="86" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-weight="700" font-size="12">W</text>
+            <text x="294" y="86" text-anchor="middle" fill="var(--accent-strong)" font-family="var(--mono)" font-weight="700" font-size="14">+3</text>
+            <text x="66" y="86" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-weight="700" font-size="12">mod 26</text>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <span class="sim-phase">Phase 1 · Substituting Information</span>
+          <h2 class="sim-title"><a href="sims/caesar/">Caesar Wheel</a></h2>
+          <p class="sim-desc">
+            Rotate an interactive dual-ring cipher wheel to shift plaintext letters by any key (0–25). Compare outer plaintext against inner ciphertext and test your skills in Challenge Mode.
+          </p>
+          <div class="sim-tags">
+            <span class="sim-tag">Shift Substitution</span>
+            <span class="sim-tag">Interactive Wheel</span>
+            <span class="sim-tag">Modular Math</span>
+          </div>
+          <div class="sim-actions">
+            <a href="sims/caesar/" class="btn-link primary-grow">Launch Lab →</a>
+            <a href="intros/caesar.html" class="btn-link ghost">Intro</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Frequency Analysis -->
+      <article class="sim-card" data-category="attack"
+               data-search="day 4 frequency analysis breaking substitution codebreaker al-kindi bigrams patterns pivot">
+        <div class="sim-thumb" aria-hidden="true">
+          <span class="day-badge amber">Day 4 · The Pivot</span>
+          <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
+            <!-- Bar chart fingerprint -->
+            <line x1="42" y1="126" x2="318" y2="126" stroke="var(--border-strong)" stroke-width="2" />
+            <rect x="54"  y="72" width="24" height="54" rx="4" fill="var(--accent)" opacity="0.75" />
+            <rect x="90"  y="36" width="24" height="90" rx="4" fill="var(--warm)" />
+            <rect x="126" y="64" width="24" height="62" rx="4" fill="var(--accent)" opacity="0.85" />
+            <rect x="162" y="84" width="24" height="42" rx="4" fill="var(--accent)" opacity="0.65" />
+            <rect x="198" y="54" width="24" height="72" rx="4" fill="var(--accent)" />
+            <rect x="234" y="78" width="24" height="48" rx="4" fill="var(--accent)" opacity="0.7" />
+            <rect x="270" y="96" width="24" height="30" rx="4" fill="var(--accent)" opacity="0.55" />
+            <text x="66"  y="142" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">A</text>
+            <text x="102" y="142" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-size="11" font-weight="700">E</text>
+            <text x="138" y="142" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">I</text>
+            <text x="174" y="142" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">N</text>
+            <text x="210" y="142" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">T</text>
+            <text x="246" y="142" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">O</text>
+            <text x="282" y="142" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">S</text>
+            <text x="102" y="28"  text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-size="11" font-weight="700">12.7%</text>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <span class="sim-phase">Phase 2 · Students Become Attackers</span>
+          <h2 class="sim-title"><a href="sims/frequency/">Frequency Analysis Lab</a></h2>
+          <p class="sim-desc">
+            Crack monoalphabetic substitution ciphers in English, Spanish, French, or German. Compare letter distributions, inspect top bigrams and doubles, catch duplicate mappings, and test custom encodings.
+          </p>
+          <div class="sim-tags">
+            <span class="sim-tag">Cryptanalysis</span>
+            <span class="sim-tag">4 Languages</span>
+            <span class="sim-tag">Bigrams &amp; Validation</span>
+          </div>
+          <div class="sim-actions">
+            <a href="sims/frequency/" class="btn-link amber primary-grow">Launch Attack Lab →</a>
+            <a href="intros/frequency.html" class="btn-link ghost">Intro</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Vigenère Cipher -->
+      <article class="sim-card" data-category="polyalphabetic"
+               data-search="day 5 vigenere cipher polyalphabetic tabula recta keyword frequency flattening">
+        <div class="sim-thumb" aria-hidden="true">
+          <span class="day-badge">Day 5 · Phase 3</span>
+          <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
+            <!-- Mini Tabula Recta Grid -->
+            <g transform="translate(88, 28)" font-family="var(--mono)" font-size="11" font-weight="700" text-anchor="middle">
+              <rect x="0"   y="0"  width="184" height="112" rx="8" fill="var(--card)" stroke="var(--border-strong)" stroke-width="1.5" />
+              <!-- Highlighted row & col -->
+              <rect x="0"   y="44" width="184" height="22" fill="var(--accent-soft)" />
+              <rect x="74"  y="0"  width="36"  height="112" fill="var(--accent-soft)" />
+              <rect x="74"  y="44" width="36"  height="22" rx="4" fill="var(--warm)" />
+              <text x="18"  y="16" fill="var(--muted)">+</text>
+              <text x="54"  y="16" fill="var(--muted)">G</text>
+              <text x="92"  y="16" fill="var(--accent-strong)">H</text>
+              <text x="130" y="16" fill="var(--muted)">I</text>
+              <text x="166" y="16" fill="var(--muted)">J</text>
+              <text x="18"  y="59" fill="var(--accent-strong)">K</text>
+              <text x="54"  y="59" fill="var(--muted)">Q</text>
+              <text x="92"  y="59" fill="#ffffff">R</text>
+              <text x="130" y="59" fill="var(--muted)">S</text>
+              <text x="166" y="59" fill="var(--muted)">T</text>
+              <text x="18"  y="96" fill="var(--muted)">L</text>
+              <text x="54"  y="96" fill="var(--muted)">R</text>
+              <text x="92"  y="96" fill="var(--accent-strong)">S</text>
+              <text x="130" y="96" fill="var(--muted)">T</text>
+              <text x="166" y="96" fill="var(--muted)">U</text>
+            </g>
+            <text x="180" y="154" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">KEY + TABULA RECTA → FLATTER FREQUENCIES</text>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <span class="sim-phase">Phase 3 · Strengthening Ciphers</span>
+          <h2 class="sim-title"><a href="sims/vigenere/">Vigenère Cipher Studio</a></h2>
+          <p class="sim-desc">
+            Step through the 26×26 Tabula Recta letter by letter or encrypt whole passages at once. Includes a live ciphertext frequency chart so you can see how switching alphabets hides English letter spikes.
+          </p>
+          <div class="sim-tags">
+            <span class="sim-tag">Polyalphabetic</span>
+            <span class="sim-tag">Tabula Recta</span>
+            <span class="sim-tag">Live Frequency Check</span>
+          </div>
+          <div class="sim-actions">
+            <a href="sims/vigenere/" class="btn-link primary-grow">Launch Lab →</a>
+            <a href="intros/vigenere.html" class="btn-link ghost">Intro</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Quantum Key Distribution (BB84) -->
+      <article class="sim-card" data-category="quantum"
+               data-search="day 9 day 12 quantum cryptography bb84 qkd alice bob eve polaroid photon superposition qber">
+        <div class="sim-thumb" aria-hidden="true">
+          <span class="day-badge">Days 9 &amp; 12 · Phase 4</span>
+          <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
+            <!-- Alice -> Eve -> Bob optical track -->
+            <line x1="76" y1="78" x2="284" y2="78" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" />
+            <!-- Alice -->
+            <circle cx="58" cy="78" r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5" />
+            <text x="58" y="83" text-anchor="middle" fill="var(--accent-strong)" font-family="var(--font)" font-weight="700" font-size="13">A</text>
+            <text x="58" y="116" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">Alice</text>
+            <!-- Eve (Polarizer) -->
+            <rect x="158" y="56" width="44" height="44" rx="8" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="2.5" />
+            <text x="180" y="85" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--mono)" font-weight="700" font-size="20">✕</text>
+            <text x="180" y="116" text-anchor="middle" fill="var(--warm-strong)" font-family="var(--font)" font-size="11" font-weight="700">Eve?</text>
+            <!-- Bob -->
+            <circle cx="302" cy="78" r="22" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="2.5" />
+            <text x="302" y="83" text-anchor="middle" fill="var(--ok)" font-family="var(--font)" font-weight="700" font-size="13">B</text>
+            <text x="302" y="116" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">Bob</text>
+            <!-- Photons -->
+            <text x="118" y="68" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="700" font-size="16">↗</text>
+            <text x="242" y="68" text-anchor="middle" fill="var(--warm)" font-family="var(--mono)" font-weight="700" font-size="16">↑</text>
+            <text x="180" y="148" text-anchor="middle" fill="var(--muted)" font-family="var(--font)" font-size="11" font-weight="600">BB84 PHOTON BASES · QBER EAVESDROP DETECTION</text>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <span class="sim-phase">Phase 4 · Security from Physics</span>
+          <h2 class="sim-title"><a href="sims/quantum/">Quantum Key Distribution (BB84)</a></h2>
+          <p class="sim-desc">
+            Send polarized photons from Alice to Bob, toggle Eve's interception, sift matching bases, and investigate why measuring a quantum state disturbs it—creating a ~25% QBER signature.
+          </p>
+          <div class="sim-tags">
+            <span class="sim-tag">BB84 Protocol</span>
+            <span class="sim-tag">Polaroid Lab Guide</span>
+            <span class="sim-tag">QBER &amp; Sample Size</span>
+          </div>
+          <div class="sim-actions">
+            <a href="sims/quantum/" class="btn-link primary-grow">Launch Lab →</a>
+            <a href="intros/quantum.html" class="btn-link ghost">Intro</a>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        © 2026 Vladimir Lopez ·
+        <a href="https://thethinkingexperiment.com" target="_blank" rel="noopener">The Thinking Experiment</a> ·
+        Introduction to Cryptography Simulations
+      </p>
+    </footer>
+  </div>
+
+  <script src="src/js/theme.js"></script>
+  <script>
+    (function () {
+      const searchInput = document.getElementById("simSearch");
+      const searchClear = document.getElementById("searchClear");
+      const chips = document.querySelectorAll(".filter-chip");
+      const cards = document.querySelectorAll(".sim-card");
+      const badge = document.getElementById("resultsBadge");
+      const noResults = document.getElementById("noResults");
+      const resetBtn = document.getElementById("btnResetFilters");
+
+      let activeFilter = "all";
+
+      function applyFilters() {
+        const q = (searchInput.value || "").trim().toLowerCase();
+        searchClear.style.display = q ? "inline-block" : "none";
+
+        let visible = 0;
+        cards.forEach((card) => {
+          const cat = card.dataset.category || "";
+          const haystack = ((card.dataset.search || "") + " " + card.textContent).toLowerCase();
+          const matchesCat = activeFilter === "all" || cat === activeFilter;
+          const matchesQuery = !q || haystack.includes(q);
+          const show = matchesCat && matchesQuery;
+          card.classList.toggle("hidden", !show);
+          if (show) visible++;
+        });
+
+        badge.textContent = `Showing ${visible} of ${cards.length} labs`;
+        noResults.classList.toggle("visible", visible === 0);
+      }
+
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeFilter = chip.dataset.filter;
+          chips.forEach((c) => c.classList.toggle("active", c === chip));
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener("input", applyFilters);
+      searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        applyFilters();
+        searchInput.focus();
+      });
+      resetBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        activeFilter = "all";
+        chips.forEach((c) => c.classList.toggle("active", c.dataset.filter === "all"));
+        applyFilters();
+      });
+    })();
+  </script>
+</body>
+</html>
