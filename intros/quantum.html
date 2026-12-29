@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Key Distribution (BB84) | Intro — Introduction to Cryptography</title>
+  <meta name="description" content="How the BB84 protocol uses quantum polarization and measurement disturbance to detect eavesdroppers." />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../src/css/sim-core.css" />
+  <link rel="stylesheet" href="../src/css/hub.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../index.html">← Back to Crypto Hub</a>
+            <span class="lab-badge">Days 9 &amp; 12 · Quantum Era</span>
+          </div>
+          <h1>Quantum Key Distribution (BB84)</h1>
+          <p class="subtitle">Using the laws of quantum physics to detect any eavesdropper trying to steal a secret key.</p>
+        </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
+
+    <main class="intro-layout">
+      <div class="intro-article">
+        <section class="panel intro-section">
+          <h2>The Key Distribution Problem</h2>
+          <p>Classical symmetric ciphers require Alice and Bob to share a secret key before communicating. On a classical wire, an eavesdropper (Eve) can silently copy bits without leaving any physical trace.</p>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>How BB84 Uses Physics</h2>
+          <p>Proposed by Charles Bennett and Gilles Brassard in 1984, <strong>BB84</strong> encodes bits onto the polarization of individual photons in two incompatible bases: Rectilinear (<code>+</code>) and Diagonal (<code>✕</code>).</p>
+          <ol>
+            <li><strong>Alice</strong> sends photons using random bits (0/1) and random bases (<code>+</code> or <code>✕</code>).</li>
+            <li><strong>Bob</strong> measures each incoming photon using his own random basis.</li>
+            <li>Over a public channel, Alice and Bob compare <em>bases</em> (never the bit values) and keep only positions where their bases matched (<strong>sifting</strong>).</li>
+            <li>They publicly sacrifice a random subset of sifted bits to measure the <strong>Quantum Bit Error Rate (QBER)</strong>. If Eve intercepted photons in the wrong basis, quantum measurement disturbance leaves a ~25% error signature!</li>
+          </ol>
+        </section>
+      </div>
+
+      <aside class="intro-aside">
+        <section class="panel intro-section">
+          <h2>Ready to Experiment?</h2>
+          <p class="hint">Run the optical photon track with and without Eve, and test how many photons it takes to catch her reliably.</p>
+          <div class="button-row">
+            <a href="../sims/quantum/" class="btn-link primary-grow">Launch BB84 Quantum Lab →</a>
+          </div>
+        </section>
+
+        <section class="panel intro-section">
+          <h2>Big Question (Day 9 / 12)</h2>
+          <p class="callout amber">If Eve introduces a 25% error rate on sifted bits, why can a very short photon run still miss her—and how many checked bits make evasion virtually impossible?</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+  <script src="../src/js/theme.js"></script>
+</body>
+</html>

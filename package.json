@@ -1,14 +1,10 @@
 {
-    "name": "crypto-simulations-hub",
-    "version": "1.0.0",
-    "description": "Centralized hub for cryptography simulations.",
-    "scripts": {
-        "build": "node build.js",
-        "serve": "npx http-server dist"
-    },
-    "author": "Vladimir Lopez",
-    "license": "MIT",
-    "devDependencies": {
-        "http-server": "^14.1.1"
-    }
+  "name": "cryptography-simulations-hub",
+  "version": "2.0.0",
+  "description": "Zero-build interactive simulations hub for Introduction to Cryptography — The Thinking Experiment.",
+  "scripts": {
+    "test": "node --test tests/crypto.test.js"
+  },
+  "author": "Vladimir Lopez",
+  "license": "MIT"
 }

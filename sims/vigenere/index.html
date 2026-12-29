@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vigenère Cipher Studio | The Thinking Experiment</title>
+  <meta name="description" content="Interactive Vigenère polyalphabetic cipher simulator with step-by-step Tabula Recta highlighting and live ciphertext frequency analysis." />
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="stylesheet" href="../../src/css/sim-core.css" />
+  <link rel="stylesheet" href="sim.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <a class="brand-badge" href="../../index.html" title="Back to Cryptography Hub">← Crypto Hub</a>
+            <span class="lab-badge">Day 5 · Polyalphabetic Cipher</span>
+          </div>
+          <h1>Vigenère Cipher Studio</h1>
+          <p class="subtitle">
+            Watch how a repeating keyword switches alphabets at every letter using the 26×26 Tabula Recta—and observe how longer keywords flatten letter frequencies.
+          </p>
+        </div>
+        <button id="themeToggle" type="button" class="theme-toggle ghost">Dark mode</button>
+      </div>
+    </header>
+
+    <main class="app-layout" aria-label="Vigenère Cipher Simulation">
+      <!-- Controls -->
+      <section class="panel narrow" aria-labelledby="controlsHeading">
+        <h2 id="controlsHeading">Controls</h2>
+
+        <div class="vig-field">
+          <span class="field-label">Mode</span>
+          <div class="mode-group" role="group" aria-label="Cipher mode">
+            <button id="modeEncode" type="button" class="primary" aria-pressed="true">Encode</button>
+            <button id="modeDecode" type="button" class="ghost" aria-pressed="false">Decode</button>
+          </div>
+        </div>
+
+        <div class="vig-field">
+          <label for="keywordInput">Step 1: Keyword (A–Z, max 20 letters)</label>
+          <input id="keywordInput" type="text" maxlength="20" value="KEY" placeholder="e.g. KEY" />
+          <p id="keywordHint" class="hint">Keyword determines the row (shift) for each letter.</p>
+        </div>
+
+        <div class="vig-field">
+          <label for="messageInput">Step 2: Message</label>
+          <textarea id="messageInput" rows="3" placeholder="Enter message to encrypt or decrypt...">HELLO WORLD</textarea>
+          <p id="stripNotice" class="hint">Letters A–Z only; spaces &amp; punctuation are omitted in the Tabula Recta.</p>
+        </div>
+
+        <div class="vig-field">
+          <span class="field-label">Step-by-Step Controls</span>
+          <div class="button-row compact">
+            <button id="btnPrev" type="button" class="ghost" disabled aria-label="Previous letter">← Prev</button>
+            <button id="btnNext" type="button" class="primary">Next Letter →</button>
+            <button id="btnAuto" type="button" class="ghost">Auto Play</button>
+          </div>
+          <div class="button-row compact">
+            <button id="btnRunAll" type="button" class="amber">Run All</button>
+            <button id="btnReset" type="button" class="ghost">Reset</button>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-head">
+            <span id="resultLabel" class="field-label">Result (Ciphertext)</span>
+            <button id="btnCopy" type="button" class="ghost">Copy</button>
+          </div>
+          <div id="resultDisplay" class="result-display mono" aria-live="polite"></div>
+        </div>
+
+        <div class="preset-box">
+          <h3>Frequency-Flattening Experiments</h3>
+          <div class="button-row compact">
+            <button class="ghost" type="button" data-preset="caesar">1-Letter Key (Caesar)</button>
+            <button class="ghost" type="button" data-preset="short">3-Letter Key (KEY)</button>
+            <button class="ghost" type="button" data-preset="long">Long Key (CRYPTOGRAPHY)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visualization -->
+      <section class="panel wide" aria-labelledby="visualHeading">
+        <div class="panel-head">
+          <h2 id="visualHeading">Key Alignment &amp; Tabula Recta</h2>
+          <p id="tutorialStatus" class="status" aria-live="polite">Ready. Click "Next Letter" to step through or "Run All" to process the whole message.</p>
+        </div>
+
+        <!-- Key over Message Stack -->
+        <div class="stack-wrap">
+          <div class="stack-legend">
+            <span class="legend-key">Top: Key</span>
+            <span class="legend-in">Middle: Input</span>
+            <span class="legend-out">Bottom: Output</span>
+          </div>
+          <div id="keyExpansion" class="key-expansion" aria-label="Keyword aligned over message characters"></div>
+        </div>
+
+        <!-- 26x26 Tabula Recta -->
+        <div class="tabula-wrap" role="region" aria-label="26 by 26 Vigenère Tabula Recta">
+          <div id="tabulaRecta" class="tabula-recta"></div>
+        </div>
+
+        <!-- Live Frequency Flattening Comparison (Bridges Day 4 -> Day 5) -->
+        <div class="freq-bridge">
+          <div class="bridge-head">
+            <span class="field-label">Ciphertext Letter Frequencies (Day 4 Attack Check)</span>
+            <span id="peakStat" class="peak-pill mono">Max peak: --</span>
+          </div>
+          <div id="vigFreqChart" class="mini-freq-chart" role="img" aria-label="Ciphertext letter frequency distribution"></div>
+        </div>
+      </section>
+
+      <!-- Tabs: Guided Discovery & Theory -->
+      <section class="panel full">
+        <div class="tab-nav" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="discovery">Guided Discovery</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="theory">How Vigenère Works</button>
+        </div>
+
+        <div id="discoveryTab" class="tab-panel active" role="tabpanel">
+          <h2>Discovery Prompts</h2>
+          <details open>
+            <summary>1) Same plaintext letter, different ciphertext letters</summary>
+            <p>Set Keyword to <code>KEY</code> and Message to <code>HELLO</code>, then click <strong>Next Letter</strong> twice past the two <code>L</code>s.</p>
+            <p><strong>Question:</strong> Why do the two <code>L</code>s in <code>HELLO</code> encrypt to two different ciphertext letters?</p>
+          </details>
+          <details>
+            <summary>2) Compare 1-letter vs. 12-letter keywords</summary>
+            <p>Click <strong>1-Letter Key (Caesar)</strong>, then <strong>3-Letter Key</strong>, then <strong>Long Key (CRYPTOGRAPHY)</strong> and watch the Ciphertext Letter Frequencies chart at the bottom.</p>
+            <p><strong>Question:</strong> How does the height of the tallest frequency peak change as the keyword gets longer? Why does this frustrate Day 4's attack?</p>
+          </details>
+          <details>
+            <summary>3) What if the keyword never repeats?</summary>
+            <p>Imagine using a completely random keyword that is as long as the message and never reused (a <em>One-Time Pad</em>).</p>
+            <p><strong>Question:</strong> Could any frequency pattern ever survive?</p>
+          </details>
+        </div>
+
+        <div id="theoryTab" class="tab-panel" role="tabpanel">
+          <h2>Polyalphabetic Substitution</h2>
+          <p>The Vigenère cipher applies a sequence of Caesar shifts chosen by a keyword. Using <code>A = 0 ... Z = 25</code>:</p>
+          <p class="callout">
+            <strong>Encode:</strong> <span class="mono">Cᵢ = (Pᵢ + Kᵢ) mod 26</span> (intersect Key Row <code>Kᵢ</code> with Plaintext Column <code>Pᵢ</code>).<br />
+            <strong>Decode:</strong> <span class="mono">Pᵢ = (Cᵢ − Kᵢ + 26) mod 26</span> (find <code>Cᵢ</code> inside Key Row <code>Kᵢ</code>, then read up to the column header).
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Vladimir Lopez · The Thinking Experiment · Introduction to Cryptography</p>
+    </footer>
+  </div>
+
+  <script src="../../src/js/theme.js"></script>
+  <script src="../../src/js/crypto.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
